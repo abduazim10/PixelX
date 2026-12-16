@@ -1,0 +1,660 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pixel X — видеомонтаж и Reels</title>
+<link rel="icon" href="img/pixelx-logo.svg" type="image/svg+xml">
+<meta name="claude:search" content="Прототип сайта-портфолио небольшой команды видеосъёмки и монтажа. При прокрутке карточка участника переезжает с одной стороны на другую и переворачивается, показывая логотип; у каждого есть слайдер видеоработ. Внизу пошаговая форма заявки. Тёмная оливково-зелёная тема.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#3e4826">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700&display=swap">
+<style>
+:root {
+  --px: max(1px, min(100vw / 1440, 100vh / 900)); /* 1px up to a 1440x900 window, then the page grows with the screen */
+  --olive-900: #15190c; --olive-800: #262d16; --olive-700: #3e4826; --olive-500: #657934;
+  --lime: #D4E09B; --cream: #F1F2E6; --muted: rgba(241,242,230,.76); --line: rgba(241,242,230,.16);
+  --pad: max(clamp(calc(20 * var(--px)), 4.5vw, calc(64 * var(--px))), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --display: Unbounded, system-ui, sans-serif;
+  --slot-h: min(68svh, calc(640 * var(--px)));
+  --slot-w: calc(var(--slot-h) * .71875);
+  --tile-w: clamp(calc(140 * var(--px)), 11.5vw, calc(180 * var(--px))); /* works are Reels: 9:16 tiles */
+}
+* { box-sizing: border-box; }
+html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
+button, a { touch-action: manipulation; }
+button, .btn { user-select: none; -webkit-user-select: none; }
+body { margin: 0; font-size: calc(16 * var(--px)); font-family: Manrope, system-ui, sans-serif; color: var(--cream); background: var(--olive-900); }
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1;
+  background:
+    radial-gradient(calc(1000 * var(--px)) calc(700 * var(--px)) at 80% 15%, rgba(101,121,52,.8), transparent 70%),
+    radial-gradient(calc(800 * var(--px)) calc(600 * var(--px)) at 5% 80%, rgba(101,121,52,.4), transparent 70%),
+    linear-gradient(160deg, var(--olive-700) 0%, var(--olive-800) 50%, var(--olive-900) 100%);
+}
+body:has(dialog[open]) { overflow: hidden; }
+a { color: inherit; text-decoration: none; }
+@media (hover: hover) and (pointer: fine) {
+  a:hover { color: var(--lime); }
+  .btn:hover:not(:disabled) { transform: translateY(-2px); }
+  .btn-primary:hover:not(:disabled) { color: var(--olive-900); background: var(--cream); box-shadow: 0 0 0 calc(5 * var(--px)) rgba(212,224,155,.22), 0 calc(14 * var(--px)) calc(32 * var(--px)) -10px rgba(212,224,155,.6); }
+  .btn-ghost:hover:not(:disabled) { color: var(--olive-900); background: var(--lime); border-color: var(--lime); }
+  .btn:hover:not(:disabled) svg { translate: calc(3 * var(--px)) 0; }
+  .btn:active:not(:disabled) { transform: scale(0.97); }
+  .round:hover { color: var(--olive-900); background: var(--lime); border-color: var(--lime); box-shadow: 0 0 0 calc(5 * var(--px)) rgba(212,224,155,.18); }
+  .site-header nav .nav-link:hover { color: var(--lime); }
+  .site-header nav .nav-link:hover::after { scale: 1 1; }
+  .tile:hover .tile-poster { scale: 1.04; }
+  .tile:hover .play { background: var(--lime); }
+  .option:hover { border-color: rgba(212,224,155,.7); background: rgba(212,224,155,.09); }
+  .option:hover input { border-color: var(--lime); }
+  .option:hover:not(:has(input:checked)) input::after { content: ""; width: calc(10 * var(--px)); height: calc(10 * var(--px)); border-radius: 50%; background: rgba(212,224,155,.4); }
+  .toast button:hover { background: rgba(62,72,38,.12); }
+}
+:focus-visible { outline: calc(2 * var(--px)) solid var(--lime); outline-offset: calc(3 * var(--px)); }
+h1, h2, h3 { font-family: var(--display); margin: 0; letter-spacing: -.03em; text-wrap: balance; }
+::selection { background: var(--lime); color: var(--olive-900); }
+html { scrollbar-color: var(--olive-500) var(--olive-900); accent-color: var(--lime); }
+input { caret-color: var(--lime); }
+p { margin: 0; }
+
+.btn { display: inline-flex; align-items: center; gap: calc(10 * var(--px)); min-height: calc(48 * var(--px)); padding: 0 calc(24 * var(--px)); border-radius: calc(999 * var(--px)); border: 0; font: inherit; font-weight: 700; font-size: calc(16 * var(--px)); cursor: pointer; }
+.btn-primary { background: var(--lime); color: var(--olive-900); }
+.btn-ghost { background: transparent; color: var(--cream); border: calc(1.5 * var(--px)) solid rgba(241,242,230,.35); }
+.btn, .round, .option { transition: transform 160ms var(--ease-out), background-color 200ms ease, color 200ms ease, border-color 200ms ease, box-shadow 200ms ease; }
+.btn svg { transition: translate 200ms var(--ease-out); }
+.nav-link { position: relative; }
+.nav-link::after { content: ""; position: absolute; left: 0; right: 0; bottom: -6px; height: calc(2 * var(--px)); border-radius: 1px; background: var(--lime); scale: 0 1; transform-origin: left; transition: scale 250ms var(--ease-out); }
+.btn:active:not(:disabled), .round:active, .option:active { transform: scale(0.97); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+
+/* header */
+.site-header { position: fixed; inset: 0 0 auto; z-index: 40; display: flex; align-items: center; justify-content: space-between; padding: calc(calc(18 * var(--px)) + env(safe-area-inset-top, 0px)) var(--pad) calc(18 * var(--px)); background: linear-gradient(180deg, rgba(21,25,12,.75), rgba(21,25,12,0)); }
+.logo { display: flex; align-items: center; }
+.logo img { display: block; height: calc(44 * var(--px)); width: auto; }
+.site-header nav { display: flex; align-items: center; gap: calc(32 * var(--px)); font-weight: 500; }
+
+/* cards */
+.photo-card { position: relative; border-radius: calc(28 * var(--px)); overflow: hidden; border: 1px solid var(--line); box-shadow: 0 calc(30 * var(--px)) calc(60 * var(--px)) rgba(10,12,5,.45); background: linear-gradient(170deg, var(--olive-500), var(--olive-700)); }
+.photo-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.photo-ph { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-weight: 600; font-size: calc(15 * var(--px)); }
+.caption { position: absolute; inset: auto 0 0 0; padding: calc(80 * var(--px)) calc(22 * var(--px)) calc(22 * var(--px)); background: linear-gradient(180deg, rgba(21,25,12,0), rgba(21,25,12,.92)); }
+.caption b { display: block; font-family: var(--display); font-size: calc(20 * var(--px)); }
+.caption span { display: block; margin-top: calc(6 * var(--px)); font-size: calc(15 * var(--px)); color: var(--muted); }
+
+/* hero */
+.hero { min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: calc(48 * var(--px)); padding: calc(120 * var(--px)) var(--pad) calc(90 * var(--px)); position: relative; }
+.hero-text { display: flex; flex-direction: column; gap: calc(26 * var(--px)); max-width: calc(580 * var(--px)); }
+.hero h1 { font-size: clamp(calc(40 * var(--px)), 5vw, calc(68 * var(--px))); line-height: 1.02; }
+.hero-text > p { font-size: calc(19 * var(--px)); line-height: 1.55; color: var(--muted); max-width: calc(470 * var(--px)); }
+.hero-actions { display: flex; gap: calc(14 * var(--px)); flex-wrap: wrap; }
+.hero-cards { display: flex; align-items: flex-start; gap: calc(24 * var(--px)); } /* no stretch: the empty first slot must keep its 23:32 height, or its caption drops below the card */
+.hero-cards > a { display: block; width: clamp(calc(150 * var(--px)), 22vw, calc(340 * var(--px))); aspect-ratio: 23 / 32; border-radius: calc(28 * var(--px)); }
+.hero-cards > a:nth-child(2) { margin-top: calc(48 * var(--px)); }
+#slot-hero { position: relative; z-index: 21; overflow: hidden; } /* caption sits above the traveling card, so it isn't scaled with it */
+/* hero enters once on load; cards use the scale property so the scroll scene's transforms are untouched */
+.hero-text > * { animation: rise 700ms var(--ease-out) both; }
+.hero-text > :nth-child(2) { animation-delay: 70ms; }
+.hero-text > :nth-child(3) { animation-delay: 140ms; }
+#hero-card-2, .flipper { animation: settle 900ms var(--ease-out) 120ms backwards; } /* backwards, not both: a held opacity flattens the 3D flip and the logo side never shows */
+@keyframes rise { from { opacity: 0; translate: 0 calc(14 * var(--px)); } }
+@keyframes settle { from { opacity: 0; scale: .96; } }
+
+/* stage: card travels and flips while this section is pinned */
+.stage { height: 400vh; position: relative; }
+.stage-sticky { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.slot { position: absolute; top: calc(50% + calc(30 * var(--px))); height: var(--slot-h); width: var(--slot-w); translate: 0 -50%; }
+.slot-1 { right: var(--pad); }
+.slot-2 { left: var(--pad); }
+.member { position: absolute; top: calc(50% + calc(30 * var(--px))); width: min(calc(800 * var(--px)), calc(100% - var(--slot-w) - var(--pad) * 3)); display: flex; flex-direction: column; gap: calc(16 * var(--px));
+  opacity: 0; translate: 0 -50%; }
+.member-1 { left: var(--pad); }
+.member-2 { right: var(--pad); }
+.member h2 { font-size: clamp(calc(34 * var(--px)), 4.2vw, calc(60 * var(--px))); line-height: 1.02; }
+.role { align-self: flex-start; padding: calc(8 * var(--px)) calc(16 * var(--px)); border-radius: calc(999 * var(--px)); background: rgba(212,224,155,.14); border: 1px solid rgba(212,224,155,.35); font-size: calc(15 * var(--px)); font-weight: 600; color: var(--lime); }
+.about { max-width: calc(560 * var(--px)); font-size: calc(18 * var(--px)); line-height: 1.55; color: var(--muted); }
+.works-head { margin-top: calc(10 * var(--px)); display: flex; align-items: baseline; justify-content: space-between; gap: calc(16 * var(--px)); }
+.works-head h3 { font-weight: 500; font-size: calc(20 * var(--px)); }
+
+/* traveler: the one card that moves between slots */
+.traveler { position: fixed; left: 0; top: 0; z-index: 20; pointer-events: none; perspective: calc(1600 * var(--px)); visibility: hidden; transform-origin: 0 0; will-change: transform; }
+.flipper { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; }
+.face { position: absolute; inset: 0; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.face.back { transform: rotateY(180deg); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(18 * var(--px)); border-color: rgba(212,224,155,.45);
+  background: radial-gradient(circle at 50% 45%, #1a1f0e, #050603 70%); } /* near-black like the logo file, so its olive outline reads */
+.face.back img { position: static; width: 78%; height: auto; } /* not the photo rule: the logo keeps its shape, centred */
+
+/* carousel */
+.carousel { display: flex; flex-direction: column; gap: calc(14 * var(--px)); }
+.track { position: relative; height: calc(var(--tile-w) * 16 / 9 + calc(36 * var(--px))); touch-action: pan-y; cursor: grab; user-select: none;
+  perspective: calc(1200 * var(--px)); perspective-origin: calc(var(--tile-w) * 1.48) 50%; }
+.track.dragging { cursor: grabbing; }
+.tile { position: absolute; left: calc(var(--tile-w) * .98); top: calc(18 * var(--px)); width: var(--tile-w); /* centre tile placed so the far-left one starts at the text edge (see step in initCarousel) */ aspect-ratio: 9 / 16; padding: 0; border-radius: calc(18 * var(--px)); border: 0;
+  background: linear-gradient(150deg, var(--c1), var(--c2)); color: var(--cream); font: inherit; cursor: pointer; box-shadow: 0 calc(18 * var(--px)) calc(36 * var(--px)) rgba(10,12,5,.45);
+  transition: transform 300ms var(--ease-in-out), opacity 300ms var(--ease-in-out); }
+.track.dragging .tile, .tile.jump { transition: none; }
+.tile { overflow: hidden; }
+.tile-poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; transition: scale 300ms var(--ease-out); }
+.play { transition: background-color 200ms ease; }
+.tile:has(.tile-poster)::after { content: ""; position: absolute; inset: 50% 0 0; background: linear-gradient(180deg, transparent, rgba(10,12,5,.75)); } /* keeps the title readable on any frame */
+.tile .play, .tile-title { z-index: 1; }
+.play { position: absolute; left: 50%; top: 50%; width: calc(52 * var(--px)); height: calc(52 * var(--px)); translate: -50% -50%; border-radius: 50%; background: rgba(241,242,230,.92); display: grid; place-items: center; }
+.tile-title { position: absolute; left: calc(16 * var(--px)); bottom: calc(12 * var(--px)); font-size: calc(14 * var(--px)); font-weight: 600; }
+.controls { display: flex; align-items: center; justify-content: center; width: calc(var(--tile-w) * 2.96); min-height: calc(24 * var(--px)); } /* centred under the coverflow */
+.round { width: calc(48 * var(--px)); height: calc(48 * var(--px)); border-radius: 50%; border: calc(1.5 * var(--px)) solid rgba(241,242,230,.35); background: transparent; color: var(--cream); cursor: pointer; display: grid; place-items: center; }
+.dots { display: flex; gap: calc(8 * var(--px)); }
+.dots i { position: relative; overflow: hidden; width: calc(8 * var(--px)); height: calc(8 * var(--px)); border-radius: calc(4 * var(--px)); background: rgba(241,242,230,.3); transition: background-color 200ms ease; }
+.dots i.on { width: calc(40 * var(--px)); background: rgba(212,224,155,.3); }
+/* the active dot is the timer: when its fill ends the shelf moves on (animationend in initCarousel) */
+.dots i.on::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--lime); transform-origin: left; animation: fill 4s linear forwards; }
+@keyframes fill { from { transform: scaleX(0); } }
+.carousel:hover .dots i.on::after, .carousel:focus-within .dots i.on::after, .track.dragging + .controls .dots i.on::after,
+.member[inert] .dots i.on::after, body:has(dialog[open]) .dots i.on::after { animation-play-state: paused; }
+
+/* video viewer */
+dialog { border: 0; padding: 0; margin: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; background: transparent; color: var(--cream); }
+dialog[open] { display: grid; place-items: center; }
+dialog::backdrop { background: rgba(10,12,5,.85); backdrop-filter: blur(calc(6 * var(--px))); }
+.player { position: relative; width: min(92vw, calc(86dvh * 9 / 16)); aspect-ratio: 9 / 16; border-radius: calc(24 * var(--px)); overflow: hidden; transform-origin: top left;
+  background: linear-gradient(150deg, var(--c1, #657934), var(--c2, #262d16)); box-shadow: 0 calc(50 * var(--px)) calc(100 * var(--px)) rgba(0,0,0,.6); }
+.player video { width: 100%; height: 100%; object-fit: contain; background: #000; }
+.player .play { width: calc(92 * var(--px)); height: calc(92 * var(--px)); }
+.player-bar { position: absolute; left: calc(24 * var(--px)); right: calc(24 * var(--px)); bottom: calc(20 * var(--px)); display: flex; justify-content: space-between; font-weight: 600; font-variant-numeric: tabular-nums; }
+.player-close { position: fixed; top: calc(calc(24 * var(--px)) + env(safe-area-inset-top, 0px)); right: calc(24 * var(--px)); width: calc(52 * var(--px)); height: calc(52 * var(--px)); background: rgba(21,25,12,.6); }
+
+/* contact form */
+.contact { min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, calc(560 * var(--px))); align-items: center; gap: calc(64 * var(--px)); padding: calc(120 * var(--px)) var(--pad) calc(80 * var(--px)); }
+.contact-text { display: flex; flex-direction: column; gap: calc(22 * var(--px)); max-width: calc(560 * var(--px)); }
+.contact h2 { font-size: clamp(calc(32 * var(--px)), 4vw, calc(54 * var(--px))); line-height: 1.08; }
+.contact-text p { font-size: calc(19 * var(--px)); line-height: 1.55; color: var(--muted); }
+.quiz { padding: calc(36 * var(--px)); border-radius: calc(32 * var(--px)); background: rgba(21,25,12,.55); border: 1px solid rgba(241,242,230,.14); box-shadow: 0 calc(40 * var(--px)) calc(80 * var(--px)) rgba(10,12,5,.45); display: flex; flex-direction: column; gap: calc(26 * var(--px)); }
+.quiz-progress { display: flex; flex-direction: column; gap: calc(12 * var(--px)); font-size: calc(14 * var(--px)); font-weight: 600; color: var(--muted); }
+.bars { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(8 * var(--px)); }
+.bars i { height: calc(4 * var(--px)); border-radius: calc(2 * var(--px)); background: rgba(241,242,230,.2); transition: background .3s; }
+.bars i.on { background: var(--lime); }
+.quiz-view { overflow: hidden; }
+.quiz-track { display: flex; transition: transform 300ms var(--ease-in-out); }
+.step { flex: 0 0 100%; min-width: 0; border: 0; margin: 0; padding: calc(2 * var(--px)); display: flex; flex-direction: column; gap: calc(12 * var(--px)); }
+.step-title { padding: 0; margin-bottom: calc(8 * var(--px)); font-family: var(--display); font-weight: 500; font-size: calc(24 * var(--px)); }
+.option { display: flex; align-items: center; gap: calc(14 * var(--px)); min-height: calc(56 * var(--px)); padding: 0 calc(18 * var(--px)); border-radius: calc(16 * var(--px)); border: calc(1.5 * var(--px)) solid rgba(241,242,230,.22); background: rgba(241,242,230,.04); font-size: calc(17 * var(--px)); font-weight: 600; cursor: pointer; }
+.option input { appearance: none; width: calc(20 * var(--px)); height: calc(20 * var(--px)); margin: 0; flex: none; border-radius: 50%; border: calc(2 * var(--px)) solid rgba(241,242,230,.4); display: grid; place-items: center; }
+.option input:checked { border-color: var(--lime); }
+.option input:checked::after { content: ""; width: calc(10 * var(--px)); height: calc(10 * var(--px)); border-radius: 50%; background: var(--lime); }
+.option:has(input:checked) { border-color: var(--lime); background: rgba(212,224,155,.14); }
+.option:has(input:focus-visible) { outline: calc(2 * var(--px)) solid var(--lime); outline-offset: calc(2 * var(--px)); }
+.field { width: 100%; height: calc(60 * var(--px)); padding: 0 calc(20 * var(--px)); border-radius: calc(16 * var(--px)); border: calc(1.5 * var(--px)) solid rgba(241,242,230,.25); background: rgba(241,242,230,.06); color: var(--cream); font: inherit; font-size: calc(18 * var(--px)); }
+.field::placeholder { color: rgba(241,242,230,.6); }
+.field:focus { outline: none; border-color: var(--lime); }
+.hint { font-size: calc(14 * var(--px)); color: rgba(241,242,230,.6); }
+.quiz-nav { display: flex; justify-content: space-between; gap: calc(12 * var(--px)); }
+
+.toast { position: fixed; top: calc(calc(20 * var(--px)) + env(safe-area-inset-top, 0px)); left: 50%; z-index: 60; width: min(calc(560 * var(--px)), calc(100vw - calc(32 * var(--px)))); display: flex; align-items: center; gap: calc(16 * var(--px)); padding: calc(16 * var(--px)) calc(16 * var(--px)) calc(16 * var(--px)) calc(20 * var(--px)); border-radius: calc(20 * var(--px)); background: var(--cream); color: var(--olive-900);
+  box-shadow: 0 calc(24 * var(--px)) calc(60 * var(--px)) rgba(10,12,5,.5); translate: -50% -160%; opacity: 0; transition: translate 400ms var(--ease-out), opacity 400ms var(--ease-out); }
+.toast.show { translate: -50% 0; opacity: 1; }
+.toast-icon { width: calc(40 * var(--px)); height: calc(40 * var(--px)); flex: none; border-radius: 50%; background: var(--olive-500); display: grid; place-items: center; }
+.toast b { display: block; }
+.toast p { margin-top: calc(2 * var(--px)); font-size: calc(15 * var(--px)); color: var(--olive-700); }
+.toast button { margin-left: auto; width: calc(44 * var(--px)); height: calc(44 * var(--px)); flex: none; border: 0; border-radius: 50%; background: transparent; color: var(--olive-700); cursor: pointer; display: grid; place-items: center; }
+
+footer { padding: calc(28 * var(--px)) var(--pad) calc(calc(28 * var(--px)) + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); font-size: calc(14 * var(--px)); color: var(--muted); }
+
+@media (min-width: 821px) { .sm { display: none; } }
+@media (max-width: 820px) {
+  :root { --slot-h: min(34svh, calc(300 * var(--px))); --tile-w: calc(80 * var(--px)); }
+  .tile .play { width: calc(36 * var(--px)); height: calc(36 * var(--px)); }
+  .tile-title { left: calc(10 * var(--px)); bottom: calc(8 * var(--px)); font-size: calc(12 * var(--px)); }
+  .site-header nav .nav-link { display: none; }
+  .hero { grid-template-columns: 1fr; padding-top: calc(100 * var(--px)); gap: calc(32 * var(--px)); }
+  .hero-cards > a { width: calc((100vw - var(--pad) * 2 - calc(16 * var(--px))) / 2); }
+  .hero-cards { gap: calc(16 * var(--px)); }
+  .slot { top: calc(84 * var(--px)); left: 50%; right: auto; translate: -50% 0; }
+  .member { top: calc(calc(84 * var(--px)) + var(--slot-h) + calc(18 * var(--px))); left: var(--pad); right: var(--pad); width: auto; gap: calc(10 * var(--px)); translate: none; }
+  .about { font-size: calc(15 * var(--px)); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .role { padding: calc(5 * var(--px)) calc(12 * var(--px)); font-size: calc(13 * var(--px)); }
+  .works-head { margin-top: calc(4 * var(--px)); }
+  .contact { grid-template-columns: minmax(0, 1fr); gap: calc(32 * var(--px)); padding-top: calc(100 * var(--px)); } /* minmax(0) so the 3-step track can't widen the page */
+  .site-header .btn { padding: 0 calc(18 * var(--px)); }
+  .lg { display: none; }
+  .quiz { padding: calc(24 * var(--px)); }
+}
+@media (max-width: 820px) and (max-height: 740px) { .about { display: none; } }
+@media (max-width: 820px) and (max-height: 620px) { :root { --slot-h: 24svh; } .works-head { display: none; } }
+@media (min-width: 821px) and (max-height: 760px) { .about { display: none; } :root { --tile-w: clamp(calc(110 * var(--px)), 9vw, calc(140 * var(--px))); } }
+@media (prefers-reduced-motion: reduce) {
+  .tile, .quiz-track, .btn, .round, .option, .nav-link::after { transition: none; }
+  .toast { transition: opacity 200ms ease; translate: -50% 0; }
+  .hero-text > *, #hero-card-2, .flipper { animation-name: fade; }
+  @keyframes fade { from { opacity: 0; } }
+}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <a class="logo" href="#top">
+    <img src="img/pixelx-mark.svg" alt="Pixel X" width="84" height="44">
+  </a>
+  <nav aria-label="Основное меню">
+    <a class="nav-link" href="#top">Команда</a>
+    <a class="nav-link" href="#team" data-go="0">Работы</a>
+    <a class="nav-link" href="#contact">Заявка</a>
+    <a class="btn btn-primary" href="#contact"><span class="lg">Оставить заявку</span><span class="sm">Заявка</span></a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero" id="top">
+    <div class="hero-text">
+      <h1>Снимаем и монтируем видео</h1>
+      <p>Команда из двух человек. Познакомьтесь с каждым и посмотрите наши работы.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#team" data-go="0">Познакомиться
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
+        <a class="btn btn-ghost" href="#contact">Оставить заявку</a>
+      </div>
+    </div>
+    <div class="hero-cards">
+      <!-- empty slot: the traveling card sits on top of it -->
+      <a id="slot-hero" href="#team" data-go="0" aria-label="Bilol"></a>
+      <a class="photo-card" id="hero-card-2" href="#team" data-go="1" aria-label="Shaxzod"></a>
+    </div>
+  </section>
+
+  <section class="stage" id="team" aria-label="Команда">
+    <div class="stage-sticky">
+      <div class="slot slot-1" id="slot-1"></div>
+      <div class="slot slot-2" id="slot-2"></div>
+      <article class="member member-1" data-member="0"></article>
+      <article class="member member-2" data-member="1"></article>
+    </div>
+  </section>
+
+  <section class="contact" id="contact">
+    <div class="contact-text">
+      <h2>Расскажите, что нужно — мы перезвоним</h2>
+      <p>Три коротких вопроса. Ответим в течение часа.</p>
+    </div>
+    <form class="quiz" id="quiz" novalidate>
+      <div class="quiz-progress">
+        <span>Шаг <span id="q-num">1</span> из 3</span>
+        <div class="bars" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
+      </div>
+      <div class="quiz-view">
+        <div class="quiz-track" id="q-track">
+          <fieldset class="step">
+            <legend class="step-title">Что вам нужно?</legend>
+            <label class="option"><input type="radio" name="service" value="Видеосъёмка"> Видеосъёмка</label>
+            <label class="option"><input type="radio" name="service" value="Монтаж"> Монтаж</label>
+            <label class="option"><input type="radio" name="service" value="Видеосъёмка + монтаж"> Видеосъёмка + монтаж</label>
+          </fieldset>
+          <div class="step" inert>
+            <label class="step-title" for="q-name">Как вас зовут?</label>
+            <input class="field" id="q-name" name="name" type="text" autocomplete="name" autocapitalize="words" enterkeyhint="next" placeholder="Имя" maxlength="60">
+            <span class="hint">Так мы будем к вам обращаться</span>
+          </div>
+          <div class="step" inert>
+            <label class="step-title" for="q-phone">Ваш номер телефона</label>
+            <input class="field" id="q-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" enterkeyhint="send" placeholder="+___ __ ___ __ __" maxlength="20">
+            <span class="hint">Позвоним или напишем в Telegram</span>
+          </div>
+        </div>
+      </div>
+      <div class="quiz-nav">
+        <button class="btn btn-ghost" type="button" id="q-back" style="visibility: hidden">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Назад</button>
+        <button class="btn btn-primary" type="submit" id="q-next" disabled><span id="q-next-label">Далее</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </form>
+  </section>
+</main>
+
+<footer>© 2026 Pixel X</footer>
+
+<div class="traveler" id="traveler" aria-hidden="true">
+  <div class="flipper" id="flipper">
+    <div class="face photo-card front" id="front"></div>
+    <div class="face photo-card back">
+      <img src="img/pixelx-mark.svg" alt="">
+    </div>
+  </div>
+</div>
+
+<dialog id="viewer" aria-label="Просмотр видео">
+  <div class="player" id="player"></div>
+  <button class="round player-close" type="button" id="viewer-close" aria-label="Закрыть видео">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <span class="toast-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F1F2E6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+  <div id="toast-text"></div>
+  <button type="button" id="toast-close" aria-label="Закрыть уведомление">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+</div>
+
+<script>
+// ===== Data: edit names, roles, photos and videos here =====
+// works: video/<member>/<n>.mp4 with a poster <n>.jpg beside it (web copies of the originals in "video pixelx" on the Desktop)
+const reels = (who, count) => Array.from({ length: count }, (_, i) => ({ title: 'Видео ' + String(i + 1).padStart(2, '0'), src: `video/${who}/${i + 1}.mp4`, poster: `video/${who}/${i + 1}.jpg` }));
+// shortcut: the page is built for exactly 2 members (hero card, 2 panels, 1 flip); a 3rd needs another slot and flip step
+const TEAM = [
+  { name: 'Bilol', role: 'Video editor | Motion designer', about: 'Я занимаюсь видеомонтажом. Интересуюсь креативными идеями, красивым визуалом и созданием качественных видеороликов. В основном люблю создавать Reels и промо-видео.', photo: 'img/member1.webp', works: reels('bilol', 7) },
+  { name: 'Shaxzod', role: 'Video editor | Color grader', about: 'Я занимаюсь видеомонтажом, моушн-дизайном и цветокоррекцией. Работаю в программах Adobe After Effects, Premiere Pro и DaVinci Resolve. Увлекаюсь созданием креативных и динамичных видеороликов.', photo: 'img/member2.jpg', works: reels('shaxzod', 7) },
+];
+const TILE_COLORS = [['#7d8f45', '#2b3218'], ['#657934', '#1c2210'], ['#8a9a52', '#3e4826'], ['#4f5f2a', '#15190c'], ['#6f8239', '#262d16'], ['#94a35e', '#3e4826']];
+
+const $ = (s, el = document) => el.querySelector(s);
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
+const lerp = (a, b, t) => a + (b - a) * t;
+const wrap = (x, n) => ((((x % n) + n + n / 2) % n) + n) % n - n / 2; // offset in [-n/2, n/2)
+console.assert(wrap(5, 6) === -1 && wrap(-3, 6) === -3 && wrap(0.5, 6) === 0.5 && wrap(-7, 6) === -1, 'wrap');
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const EASE_OUT = getComputedStyle(document.documentElement).getPropertyValue('--ease-out').trim();
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const photoHTML = (m, i) => m.photo ? `<img src="${esc(m.photo)}" alt="">` : `<div class="photo-ph">Фото участника ${i + 1}</div>`;
+const playSVG = (size) => `<span class="play"><svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="#262d16"/></svg></span>`;
+
+// ===== Render cards and member sections from TEAM =====
+$('#hero-card-2').innerHTML = photoHTML(TEAM[1], 1) + `<div class="caption"><b>${esc(TEAM[1].name)}</b><span>${esc(TEAM[1].role)}</span></div>`;
+$('#front').innerHTML = TEAM.map((m, i) => `<div class="face-layer"${i ? ' hidden' : ''}>${photoHTML(m, i)}</div>`).join('');
+$('#slot-hero').innerHTML = `<div id="hero-cap"><div class="caption"><b>${esc(TEAM[0].name)}</b><span>${esc(TEAM[0].role)}</span></div></div>`;
+
+document.querySelectorAll('.member').forEach((el) => {
+  const i = +el.dataset.member, m = TEAM[i];
+  el.innerHTML = `
+    <h2>${esc(m.name)}</h2>
+    <p class="role">${esc(m.role)}</p>
+    <p class="about">${esc(m.about)}</p>
+    <div class="works-head"><h3>Работы</h3></div>
+    <div class="carousel">
+      <div class="track" aria-label="Работы: ${esc(m.name)}"></div>
+      <div class="controls"><div class="dots" aria-hidden="true">${m.works.map(() => '<i></i>').join('')}</div></div>
+    </div>`;
+  initCarousel(el.querySelector('.carousel'), m.works);
+});
+
+// ===== Carousel: circular coverflow from the text edge; drag, click, arrow keys, or the dot timer moves it =====
+function initCarousel(root, works) {
+  const track = $('.track', root), dots = [...root.querySelectorAll('.dots i')], n = works.length;
+  const tiles = works.map((w, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'tile';
+    b.setAttribute('aria-label', w.title);
+    const [c1, c2] = TILE_COLORS[i % TILE_COLORS.length];
+    b.style.setProperty('--c1', c1);
+    b.style.setProperty('--c2', c2);
+    b.innerHTML = (w.poster ? `<img class="tile-poster" src="${esc(w.poster)}" alt="" loading="lazy" draggable="false">` : '') + playSVG(22) + `<span class="tile-title">${esc(w.title)}</span>`;
+    b.addEventListener('click', () => {
+      if (dragged) return;
+      const o = Math.round(wrap(i - pos, n));
+      if (o === 0) openVideo(w, b); else { pos = Math.round(pos) + o; layout(); }
+    });
+    track.appendChild(b);
+    return b;
+  });
+  let pos = 0, startX = 0, startPos = 0, down = false, dragged = false;
+  // 0.62 of a tile between centres (was 0.47) for more air; with the tile at left .98 * width (rotation trims the rest), the outer tile at -2 (scale .64) starts at 0
+  const step = () => tiles[0].offsetWidth * 0.62;
+  const last = tiles.map(() => 0);
+
+  function layout() {
+    tiles.forEach((t, i) => {
+      const o = wrap(i - pos, n), a = Math.abs(o);
+      t.classList.toggle('jump', Math.abs(o - last[i]) > 1.5); // a tile wrapping round the back crosses unseen, not across the row
+      last[i] = o;
+      t.style.transform = `translateX(${o * step()}px) rotateY(${-o * 28}deg) scale(${1 - Math.min(a, 2.5) * 0.18})`;
+      t.style.zIndex = 10 - Math.round(a);
+      t.style.opacity = a > 2.4 ? 0 : 1 - a * 0.28;
+      t.style.visibility = a > 2.4 ? 'hidden' : '';
+      t.tabIndex = Math.round(o) === 0 ? 0 : -1;
+    });
+    const active = ((Math.round(pos) % n) + n) % n;
+    dots.forEach((d, i) => d.classList.toggle('on', i === active));
+  }
+  const go = (d) => { pos = Math.round(pos) + d; layout(); };
+  root.querySelector('.dots').addEventListener('animationend', () => go(1));
+  root.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') { go(-1); e.preventDefault(); }
+    if (e.key === 'ArrowRight') { go(1); e.preventDefault(); }
+  });
+
+  track.addEventListener('pointerdown', (e) => { down = true; dragged = false; startX = e.clientX; startPos = pos; });
+  track.addEventListener('pointermove', (e) => {
+    if (!down) return;
+    if (!e.buttons) return end(); // released outside the track
+    const dx = e.clientX - startX;
+    if (!dragged && Math.abs(dx) > 6) {
+      dragged = true;
+      track.classList.add('dragging');
+      track.setPointerCapture(e.pointerId); // only after a real drag, so plain clicks still reach the tile
+    }
+    if (dragged) { pos = startPos - dx / step(); layout(); }
+  });
+  const end = () => {
+    if (!down) return;
+    down = false;
+    track.classList.remove('dragging');
+    if (dragged) { pos = Math.round(pos); layout(); setTimeout(() => { dragged = false; }, 0); }
+  };
+  track.addEventListener('pointerup', end);
+  track.addEventListener('pointercancel', end);
+  addEventListener('resize', layout);
+  layout();
+}
+
+// ===== Video viewer: grows from the tile =====
+const viewer = $('#viewer'), player = $('#player');
+function openVideo(w, tile) {
+  player.style.setProperty('--c1', tile.style.getPropertyValue('--c1'));
+  player.style.setProperty('--c2', tile.style.getPropertyValue('--c2'));
+  player.innerHTML = w.src
+    ? `<video src="${esc(w.src)}"${w.poster ? ` poster="${esc(w.poster)}"` : ''} controls autoplay playsinline></video>`
+    : playSVG(36) + `<div class="player-bar"><span>${esc(w.title)} · здесь будет видео</span><span>0:00</span></div>`;
+  fromTile = tile;
+  viewer.showModal();
+  stopGlide();
+  if (reduceMotion) return;
+  const opts = { duration: 400, easing: EASE_OUT };
+  anims = [
+    player.animate([{ transform: tileDelta(tile), opacity: 0.7 }, { transform: 'none', opacity: 1 }], opts),
+    viewer.animate({ opacity: [0, 1] }, { ...opts, pseudoElement: '::backdrop' }),
+  ];
+}
+let fromTile = null, anims = [], closing = false;
+function tileDelta(tile) {
+  const a = tile.getBoundingClientRect(), b = player.getBoundingClientRect();
+  return `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${a.width / b.width}, ${a.height / b.height})`;
+}
+function closeVideo() {
+  if (!viewer.open || closing) return;
+  if (reduceMotion) return shut();
+  if (anims[0]?.playState === 'running' && !anims[0].currentTime) return shut(); // not started yet: nothing to rewind
+  closing = true;
+  if (anims[0]?.playState === 'running') {
+    anims.forEach((a) => a.reverse()); // closed while still opening: run the same motion back from where it is
+  } else {
+    const opts = { duration: 250, easing: EASE_OUT, fill: 'forwards' }; // exit faster than the entrance
+    anims = [
+      player.animate([{ transform: 'none', opacity: 1 }, { transform: tileDelta(fromTile), opacity: 0 }], opts),
+      viewer.animate({ opacity: [1, 0] }, { ...opts, pseudoElement: '::backdrop' }),
+    ];
+  }
+  anims[0].finished.then(shut, () => {});
+}
+$('#viewer-close').addEventListener('click', closeVideo);
+viewer.addEventListener('click', (e) => { if (e.target === viewer) closeVideo(); });
+viewer.addEventListener('cancel', (e) => { e.preventDefault(); closeVideo(); }); // Esc
+function shut() { // cleanup runs here, not on the 'close' event, which a throttled tab can delay
+  viewer.close();
+  anims.forEach((a) => a.cancel());
+  anims = [];
+  closing = false;
+  player.innerHTML = ''; // stops a playing video
+}
+
+// ===== Scroll scene: hero card -> member 1 (right) -> flip with logo -> member 2 (left) =====
+const stage = $('.stage'), traveler = $('#traveler'), flipper = $('#flipper');
+const slotHero = $('#slot-hero'), slot1 = $('#slot-1'), slot2 = $('#slot-2');
+const heroCard2 = $('#hero-card-2'), caption = $('#hero-cap');
+const layers = [...document.querySelectorAll('.face-layer')];
+const panels = [...document.querySelectorAll('.member')];
+const faces = [...document.querySelectorAll('.face')];
+let baseW = 0;
+const HOLD1 = 0.1, HOLD2 = 0.9; // stage progress where member 1 / member 2 sit still
+
+function rectMix(a, b, t) {
+  return { x: lerp(a.left, b.left, t), y: lerp(a.top, b.top, t), w: lerp(a.width, b.width, t), h: lerp(a.height, b.height, t) };
+}
+function setPanel(el, v) {
+  el.style.opacity = v;
+  el.style.transform = `translateY(${(1 - v) * 24}px)`;
+  el.inert = v < 0.5;
+}
+function update() {
+  ticking = false;
+  const y = scrollY, stageTop = stage.offsetTop, range = stage.offsetHeight - innerHeight;
+  const rHero = slotHero.getBoundingClientRect(), r1 = slot1.getBoundingClientRect(), r2 = slot2.getBoundingClientRect();
+  let r, rot = 0, cap = 0, second = false, v1 = 0, v2 = 0, fade = 0;
+  if (y < stageTop) {
+    const t = clamp(y / stageTop);
+    r = rectMix(rHero, r1, smooth(0, 1, t));
+    cap = 1 - clamp(t * 3);
+    v1 = smooth(0.6, 1, t);
+    fade = 1 - clamp(t * 2);
+  } else {
+    const s = clamp((y - stageTop) / range), u = smooth(0.25, 0.75, s);
+    r = rectMix(r1, r2, u);
+    rot = 180 * smooth(0.1, 0.35, u) + 180 * smooth(0.65, 0.9, u); // pauses at 180 so the logo side stays in view mid-way
+    second = rot > 180; // front is turned away between 90 and 270 deg, so the swap is never seen
+    v1 = 1 - smooth(0.22, 0.42, s);
+    v2 = smooth(0.58, 0.78, s);
+  }
+  if (baseW !== r1.width) { // size the card once per layout; every frame after that is transform only
+    baseW = r1.width;
+    traveler.style.width = r1.width + 'px';
+    traveler.style.height = r1.height + 'px';
+  }
+  const sc = r.w / baseW; // hero and stage slots share 23:32, so one uniform scale fits both
+  traveler.style.transform = `translate3d(${r.x}px, ${r.y}px, 0) scale(${sc})`;
+  const rad = parseFloat(getComputedStyle(heroCard2).borderTopLeftRadius) || 28; // the cards' CSS radius on screen (faces get inline radii, so read an untouched card)
+  faces.forEach((f) => { f.style.borderRadius = rad / sc + 'px'; });
+  traveler.style.visibility = 'visible';
+  flipper.style.transform = `rotateY(${-rot}deg)`;
+  const logoSide = rot > 90 && rot < 270; // set by hand too: backface-visibility alone let the photo show through in some renderers
+  faces[0].style.visibility = logoSide ? 'hidden' : '';
+  faces[1].style.visibility = logoSide ? '' : 'hidden';
+  layers[0].hidden = second;
+  layers[1].hidden = !second;
+  caption.style.opacity = cap;
+  heroCard2.style.opacity = fade;
+  heroCard2.style.translate = `0 ${(1 - fade) * 40}px`;
+  setPanel(panels[0], v1);
+  setPanel(panels[1], v2);
+}
+let ticking = false;
+const request = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+addEventListener('scroll', request, { passive: true });
+addEventListener('resize', request);
+update();
+
+// ===== Scrolling: one wheel move glides to the next section, so the page never rests mid-flip =====
+// Kept on under reduced motion on purpose: the client wants the motion as the showcase. Touch keeps native scrolling.
+const se = document.scrollingElement || document.documentElement;
+const maxY = () => se.scrollHeight - innerHeight;
+const glideEase = (t) => (1 - Math.cos(Math.PI * t)) / 2;
+const stageAt = (hold) => stage.offsetTop + (stage.offsetHeight - innerHeight) * hold;
+const stops = () => [0, stageAt(HOLD1), stageAt(HOLD2), $('#contact').offsetTop, maxY()].map((y) => Math.min(maxY(), y));
+let glide = null, glideRaf = 0, lastWheel = 0, waitQuiet = false, wheelSum = 0;
+function glideFrame(now) {
+  const p = clamp((now - glide.t0) / glide.ms);
+  scrollTo({ top: lerp(glide.from, glide.to, glideEase(p)), behavior: 'instant' });
+  update(); // the card moves in the same frame as the page
+  if (p < 1) glideRaf = requestAnimationFrame(glideFrame); else { glide = null; waitQuiet = true; }
+}
+function glideTo(y) {
+  y = clamp(y, 0, maxY());
+  cancelAnimationFrame(glideRaf);
+  glide = { from: scrollY, to: y, t0: performance.now(), ms: Math.min(2200, 700 + Math.abs(y - scrollY) * 0.5) };
+  glideRaf = requestAnimationFrame(glideFrame);
+}
+function stopGlide() { cancelAnimationFrame(glideRaf); glide = null; }
+addEventListener('wheel', (e) => {
+  if (viewer.open || e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || maxY() < 10) return;
+  e.preventDefault();
+  const now = performance.now(), quiet = now - lastWheel > 250;
+  lastWheel = now;
+  if (glide || (waitQuiet && !quiet)) return; // ignore the rest of the same spin or a trackpad's coasting
+  waitQuiet = false;
+  if (quiet) wheelSum = 0;
+  wheelSum += e.deltaY;
+  if (Math.abs(wheelSum) < 30) return;
+  const y = scrollY, list = stops();
+  const next = wheelSum > 0 ? list.find((s) => s > y + 4) : list.reverse().find((s) => s < y - 4);
+  wheelSum = 0;
+  if (next !== undefined) glideTo(next);
+}, { passive: false });
+addEventListener('touchstart', stopGlide, { passive: true }); // a finger takes over at once
+
+document.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => {
+  e.preventDefault();
+  const id = a.getAttribute('href').slice(1);
+  glideTo(a.dataset.go ? stageAt(a.dataset.go === '1' ? HOLD2 : HOLD1) : id === 'top' ? 0 : document.getElementById(id).offsetTop);
+}));
+
+// ===== Quiz form: 3 steps inside one card =====
+const form = $('#quiz'), qTrack = $('#q-track'), steps = [...form.querySelectorAll('.step')];
+const bars = [...form.querySelectorAll('.bars i')], back = $('#q-back'), next = $('#q-next');
+let qStep = 0;
+const validators = [
+  () => !!form.elements.service.value,
+  () => form.elements.name.value.trim().length >= 2, // form.name is the form's own name, so go through elements
+  () => form.elements.phone.value.replace(/\D/g, '').length >= 9,
+];
+function refresh() { next.disabled = !validators[qStep](); }
+function goStep(n) {
+  qStep = n;
+  qTrack.style.transform = `translateX(${-100 * n}%)`;
+  steps.forEach((s, i) => { s.inert = i !== n; }); // hidden steps can't take focus
+  bars.forEach((b, i) => b.classList.toggle('on', i <= n));
+  $('#q-num').textContent = n + 1;
+  $('#q-next-label').textContent = n === 2 ? 'Отправить' : 'Далее';
+  back.style.visibility = n ? 'visible' : 'hidden';
+  refresh();
+  const first = steps[n].querySelector('input:checked, input');
+  if (n) setTimeout(() => first.focus({ preventScroll: true }), reduceMotion ? 0 : 450);
+}
+form.addEventListener('input', refresh);
+back.addEventListener('click', () => goStep(qStep - 1));
+form.addEventListener('submit', (e) => {
+  e.preventDefault();
+  if (!validators[qStep]()) return;
+  if (qStep < 2) return goStep(qStep + 1);
+  // shortcut: answers are not sent anywhere yet; add a Telegram bot via a small server (the bot token must not live in the page)
+  form.reset();
+  goStep(0);
+  showToast();
+});
+
+const toast = $('#toast');
+let toastTimer;
+function showToast() {
+  $('#toast-text').innerHTML = '<b>Заявка принята</b><p>Мы свяжемся с вами в течение 1 часа.</p>';
+  toast.classList.add('show');
+  toastClose.tabIndex = 0;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(hideToast, 5000);
+}
+function hideToast() { toast.classList.remove('show'); toastClose.tabIndex = -1; }
+const toastClose = $('#toast-close');
+toastClose.tabIndex = -1;
+toastClose.addEventListener('click', hideToast);
+</script>
+</body>
+</html>
