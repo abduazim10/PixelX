@@ -100,6 +100,7 @@ p { margin: 0; }
 .hero-text > * { animation: rise 700ms var(--ease-out) both; }
 .hero-text > :nth-child(2) { animation-delay: 70ms; }
 .hero-text > :nth-child(3) { animation-delay: 140ms; }
+#hero-card-2 { will-change: translate, opacity; } /* it fades and slides on scroll; its own layer keeps the big shadow from repainting */
 #hero-card-2, .flipper { animation: settle 900ms var(--ease-out) 120ms backwards; } /* backwards, not both: a held opacity flattens the 3D flip and the logo side never shows */
 @keyframes rise { from { opacity: 0; translate: 0 calc(14 * var(--px)); } }
 @keyframes settle { from { opacity: 0; scale: .96; } }
@@ -111,7 +112,7 @@ p { margin: 0; }
 .slot-1 { right: var(--pad); }
 .slot-2 { left: var(--pad); }
 .member { position: absolute; top: calc(50% + calc(30 * var(--px))); width: min(calc(800 * var(--px)), calc(100% - var(--slot-w) - var(--pad) * 3)); display: flex; flex-direction: column; gap: calc(16 * var(--px));
-  opacity: 0; translate: 0 -50%; }
+  opacity: 0; translate: 0 -50%; will-change: opacity, transform; } /* own layers: fading them each frame must not repaint the tiles */
 .member-1 { left: var(--pad); }
 .member-2 { right: var(--pad); }
 .member h2 { font-size: clamp(calc(34 * var(--px)), 4.2vw, calc(60 * var(--px))); line-height: 1.02; }
@@ -515,20 +516,23 @@ const heroCard2 = $('#hero-card-2'), caption = $('#hero-cap');
 const layers = [...document.querySelectorAll('.face-layer')];
 const panels = [...document.querySelectorAll('.member')];
 const faces = [...document.querySelectorAll('.face')];
-let baseW = 0;
+let baseW = 0, rad = 28, lastRad = 0;
+const sticky = $('.stage-sticky');
 const HOLD1 = 0.1, HOLD2 = 0.9; // stage progress where member 1 / member 2 sit still
 
 function rectMix(a, b, t) {
   return { x: lerp(a.left, b.left, t), y: lerp(a.top, b.top, t), w: lerp(a.width, b.width, t), h: lerp(a.height, b.height, t) };
 }
 function setPanel(el, v) {
+  if (el._v === v) return; // most frames leave a panel at 0 or 1: skip the writes
+  el._v = v;
   el.style.opacity = v;
   el.style.transform = `translateY(${(1 - v) * 24}px)`;
   el.inert = v < 0.5;
 }
 function update() {
   ticking = false;
-  const y = scrollY, stageTop = stage.offsetTop, range = stage.offsetHeight - innerHeight;
+  const y = scrollY, stageTop = stage.offsetTop, range = stage.offsetHeight - sticky.offsetHeight; // not innerHeight: it jumps when Safari's bars hide
   const rHero = slotHero.getBoundingClientRect(), r1 = slot1.getBoundingClientRect(), r2 = slot2.getBoundingClientRect();
   let r, rot = 0, cap = 0, second = false, v1 = 0, v2 = 0, fade = 0;
   if (y < stageTop) {
@@ -549,11 +553,12 @@ function update() {
     baseW = r1.width;
     traveler.style.width = r1.width + 'px';
     traveler.style.height = r1.height + 'px';
+    rad = parseFloat(getComputedStyle(heroCard2).borderTopLeftRadius) || 28; // the cards' CSS radius on screen (faces get inline radii, so read an untouched card)
   }
   const sc = r.w / baseW; // hero and stage slots share 23:32, so one uniform scale fits both
   traveler.style.transform = `translate3d(${r.x}px, ${r.y}px, 0) scale(${sc})`;
-  const rad = parseFloat(getComputedStyle(heroCard2).borderTopLeftRadius) || 28; // the cards' CSS radius on screen (faces get inline radii, so read an untouched card)
-  faces.forEach((f) => { f.style.borderRadius = rad / sc + 'px'; });
+  const fr = Math.round(rad / sc);
+  if (fr !== lastRad) { lastRad = fr; faces.forEach((f) => { f.style.borderRadius = fr + 'px'; }); } // a radius change repaints the photo, so only on a whole-pixel step
   traveler.style.visibility = 'visible';
   flipper.style.transform = `rotateY(${-rot}deg)`;
   const logoSide = rot > 90 && rot < 270; // set by hand too: backface-visibility alone let the photo show through in some renderers
@@ -578,7 +583,7 @@ update();
 const se = document.scrollingElement || document.documentElement;
 const maxY = () => se.scrollHeight - innerHeight;
 const glideEase = (t) => (1 - Math.cos(Math.PI * t)) / 2;
-const stageAt = (hold) => stage.offsetTop + (stage.offsetHeight - innerHeight) * hold;
+const stageAt = (hold) => stage.offsetTop + (stage.offsetHeight - sticky.offsetHeight) * hold;
 const stops = () => [0, stageAt(HOLD1), stageAt(HOLD2), $('#contact').offsetTop, maxY()].map((y) => Math.min(maxY(), y));
 let glide = null, glideRaf = 0, lastWheel = 0, waitQuiet = false, wheelSum = 0;
 function glideFrame(now) {
