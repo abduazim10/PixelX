@@ -615,11 +615,12 @@ addEventListener('wheel', (e) => {
   if (next !== undefined) glideTo(next);
 }, { passive: false });
 // Touch: when a swipe and its momentum come to rest between sections, glide on to the next one that way (like a wheel move)
-let touchMode = false, touching = false, touchY0 = 0, settleT = 0;
-const armSettle = () => { clearTimeout(settleT); settleT = setTimeout(settle, 140); };
+let touchMode = false, touching = false, touchY0 = 0, settleT = 0, settleY = -1;
+const armSettle = () => { clearTimeout(settleT); settleY = -1; settleT = setTimeout(settle, 100); };
 function settle() {
   if (!touchMode || touching || glide || viewer.open) return;
   const y = scrollY, contact = $('#contact').offsetTop;
+  if (Math.abs(y - settleY) > 0.5) { settleY = y; settleT = setTimeout(settle, 90); return; } // iOS momentum's slow tail sends no scroll events: wait until the page really stands still, or the glide fights it
   if (y >= contact - 4) return; // the form and footer scroll freely
   const list = stops().filter((s) => s <= contact);
   if (list.some((s) => Math.abs(s - y) < 4)) return;
