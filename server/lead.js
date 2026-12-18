@@ -1,6 +1,6 @@
 // POST /api/lead (called from worker.js on Cloudflare Workers): checks a request from the site's form and sends it to Telegram.
 // The bot token and chat id live in Cloudflare's secret settings (TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID), never in the page.
-const SERVICES = ['Color Grading', 'Монтаж', 'Color Grading + монтаж'];
+const SERVICES = ['Color Grading', 'Монтаж', 'Видеосъёмка + монтаж'];
 
 const json = (body, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8' } });
