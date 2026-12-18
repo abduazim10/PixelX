@@ -1,0 +1,13 @@
+// Cloudflare Worker "pixelx": the site's files are static assets, worker.js only answers /api/*.
+{
+  "name": "pixelx",
+  "main": "worker.js",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  // keeps TELEGRAM_CHAT_ID if it was added in the dashboard as plain text; secrets are kept anyway
+  "keep_vars": true
+}

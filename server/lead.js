@@ -1,4 +1,4 @@
-// POST /api/lead (Cloudflare Pages Function): checks a request from the site's form and sends it to Telegram.
+// POST /api/lead (called from worker.js on Cloudflare Workers): checks a request from the site's form and sends it to Telegram.
 // The bot token and chat id live in Cloudflare's secret settings (TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID), never in the page.
 const SERVICES = ['Видеосъёмка', 'Монтаж', 'Видеосъёмка + монтаж'];
 

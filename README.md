@@ -1,6 +1,6 @@
 # Pixel X — сайт и заявки в Telegram
 
-Сайт — одна страница `index.html` с картинками и видео. Заявки из формы принимает функция `functions/api/lead.js`: она проверяет данные и пересылает их в Telegram. Работает на Cloudflare Pages бесплатно.
+Сайт — одна страница `index.html` с картинками и видео. Заявки из формы принимает функция `server/lead.js` (через `worker.js`): она проверяет данные и пересылает их в Telegram. Работает на Cloudflare Workers бесплатно.
 
 ## 1. Бот в Telegram
 
@@ -11,28 +11,23 @@
      `https://api.telegram.org/bot<ТОКЕН>/getUpdates` и найдите `"chat":{"id":123456789` — это число и есть chat id.
    - **В группу (чтобы видели оба):** добавьте бота в группу, напишите там любое сообщение и откройте ту же ссылку. Id группы начинается с минуса, например `-1001234567890`.
 
-## 2. Cloudflare Pages
+## 2. Cloudflare (Worker)
 
-1. Зарегистрируйтесь на <https://dash.cloudflare.com>.
-2. **Workers & Pages → Create → Pages → Connect to Git** → выберите репозиторий `abduazim10/PixelX`.
-3. Настройки сборки:
-   - Framework preset: **None**
-   - Build command: *пусто*
-   - Build output directory: `/`
-4. **Save and Deploy.** Сайт откроется на адресе вида `pixelx.pages.dev`.
-5. **Settings → Variables and Secrets → Add** (для Production):
+Проект в Cloudflare — Worker `pixelx`, подключённый к репозиторию `abduazim10/PixelX`. Настройки берутся из `wrangler.jsonc`: сайт — статические файлы, `worker.js` отвечает только на `/api/lead`.
+
+1. **Workers & Pages → pixelx → Settings → Variables and Secrets → Add** (это переменные Worker, не Build variables):
    - `TELEGRAM_BOT_TOKEN` — токен от BotFather, тип **Secret**;
-   - `TELEGRAM_CHAT_ID` — chat id из шага 1.
-6. **Deployments → у последнего деплоя ⋯ → Retry deployment**, чтобы функция увидела переменные.
-7. Отправьте тестовую заявку с сайта — в Telegram придёт сообщение.
+   - `TELEGRAM_CHAT_ID` — chat id из шага 1, тоже **Secret**.
+2. **Deployments → Retry build** (или любой пуш в `main`).
+3. Откройте адрес Worker (вида `pixelx.<аккаунт>.workers.dev`, виден в **Overview** / **Domains**) и отправьте тестовую заявку.
 
 После этого каждый пуш в `main` обновляет сайт сам.
 
 ## Если заявка не приходит
 
-- На сайте «Не удалось отправить»: проверьте, что обе переменные добавлены и деплой перезапущен (шаг 6).
+- На сайте «Не удалось отправить»: проверьте, что обе переменные добавлены в Variables and Secrets и сборка перезапущена.
 - В группу не приходит: бот должен быть участником группы, а id — с минусом.
-- Логи функции: проект в Cloudflare → **Functions → Real-time logs**.
+- Логи: проект в Cloudflare → **Observability** (или **Logs**).
 
 ## Защита формы
 
@@ -52,3 +47,4 @@ node --test tests/
 ## На GitHub Pages
 
 Копия на `abduazim10.github.io/PixelX` остаётся, но там нет сервера: форма покажет «Не удалось отправить». Рабочий адрес — Cloudflare.
+

@@ -1,0 +1,9 @@
+# Not part of the public site (the code runs as the Worker, the rest is for developers)
+.git
+.git/**
+server
+worker.js
+wrangler.jsonc
+tests
+README.md
+.assetsignore

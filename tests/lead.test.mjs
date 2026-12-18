@@ -1,7 +1,8 @@
 // Run: node --test tests/   (Telegram is replaced by a stub, nothing is sent)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { onRequestPost } from '../functions/api/lead.js';
+import { onRequestPost } from '../server/lead.js';
+import worker from '../worker.js';
 
 const env = { TELEGRAM_BOT_TOKEN: 'test-token', TELEGRAM_CHAT_ID: '123' };
 const good = { service: 'Монтаж', name: 'Тест', phone: '+998 90 000 00 00', website: '' };
@@ -63,4 +64,16 @@ test('missing secrets and a Telegram failure report an error', async () => {
   globalThis.fetch = async () => new Response('{"ok":false}', { status: 401 });
   assert.equal((await call(good)).status, 502);
   globalThis.fetch = real;
+});
+
+test('the worker sends /api/lead to the handler and the rest to the site files', async () => {
+  const ASSETS = { fetch: async () => new Response('site') };
+  const w = (path, init) => worker.fetch(new Request('https://pixelx.example' + path, init), { ...env, ASSETS });
+  assert.equal(await (await w('/')).text(), 'site');
+  assert.equal(await (await w('/video/bilol/1.mp4')).text(), 'site');
+  assert.equal((await w('/api/lead')).status, 405);
+  sent = null;
+  const res = await w('/api/lead', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(good) });
+  assert.equal(res.status, 200);
+  assert.ok(sent);
 });
