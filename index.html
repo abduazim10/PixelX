@@ -200,6 +200,7 @@ dialog::backdrop { background: rgba(10,12,5,.85); backdrop-filter: blur(calc(6 *
 .toast-icon { width: calc(40 * var(--px)); height: calc(40 * var(--px)); flex: none; border-radius: 50%; background: var(--olive-500); display: grid; place-items: center; }
 .toast.err .toast-icon { background: #9a3b2a; }
 .toast b { display: block; }
+.toast small { display: block; margin-top: calc(4 * var(--px)); font-size: calc(12 * var(--px)); opacity: .6; }
 .toast p { margin-top: calc(2 * var(--px)); font-size: calc(15 * var(--px)); color: var(--olive-700); }
 .toast button { margin-left: auto; width: calc(44 * var(--px)); height: calc(44 * var(--px)); flex: none; border: 0; border-radius: 50%; background: transparent; color: var(--olive-700); cursor: pointer; display: grid; place-items: center; }
 
@@ -679,7 +680,7 @@ form.addEventListener('submit', async (e) => {
   next.disabled = true;
   $('#q-next-label').textContent = 'Отправляем…';
   const f = form.elements;
-  let ok = false;
+  let ok = false, code = 'network';
   try {
     const res = await fetch('/api/lead', { // functions/api/lead.js on Cloudflare Pages passes it to Telegram
       method: 'POST',
@@ -687,19 +688,20 @@ form.addEventListener('submit', async (e) => {
       body: JSON.stringify({ service: f.service.value, name: f.name.value, phone: f.phone.value, website: f.website.value }),
     });
     ok = res.ok;
+    code = (await res.json().catch(() => ({}))).error || 'http ' + res.status; // tells us which part failed
   } catch {}
   sending = false;
   if (ok) { form.reset(); goStep(0); } else goStep(2); // on failure the answers stay, so one tap retries
-  showToast(ok);
+  showToast(ok, code);
 });
 
 const toast = $('#toast');
 let toastTimer;
-function showToast(ok) {
+function showToast(ok, code = '') {
   toast.classList.toggle('err', !ok);
   toast.querySelector('.toast-icon path').setAttribute('d', ok ? 'M5 12.5l4.5 4.5L19 7.5' : 'M12 7v6M12 17h.01'); // tick or exclamation mark
   $('#toast-text').innerHTML = ok ? '<b>Заявка принята</b><p>Мы свяжемся с вами в течение 1 часа.</p>'
-    : '<b>Не удалось отправить</b><p>Проверьте интернет и нажмите «Отправить» ещё раз.</p>';
+    : `<b>Не удалось отправить</b><p>Проверьте интернет и нажмите «Отправить» ещё раз.</p><small>Код: ${esc(code)}</small>`;
   toast.classList.add('show');
   toastClose.tabIndex = 0;
   clearTimeout(toastTimer);
