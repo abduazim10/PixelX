@@ -45,7 +45,7 @@ a { color: inherit; text-decoration: none; }
   .btn-ghost:hover:not(:disabled) { color: var(--olive-900); background: var(--lime); border-color: var(--lime); }
   .btn:hover:not(:disabled) svg { translate: calc(3 * var(--px)) 0; }
   .btn:active:not(:disabled) { transform: scale(0.97); }
-  .player-close:hover, .people a:hover { color: var(--lime); }
+  .player-close:hover, .foot-col a:hover { color: var(--lime); }
   .site-header nav .nav-link:hover { color: var(--lime); }
   .site-header nav .nav-link:hover::after { scale: 1 1; }
   .tile:hover .tile-poster { scale: 1.04; }
@@ -108,8 +108,8 @@ p { margin: 0; }
 /* loading screen; if scripts fail it clears itself after 8s */
 .loader { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; touch-action: none; animation: loader-out 1ms 8s forwards; }
 .loader-bg { position: absolute; inset: 0; background: var(--olive-900); }
-.loader svg { position: relative; width: min(64vw, calc(400 * var(--px))); height: auto; fill: #fff; overflow: visible; }
-#ld-outline { fill: none; stroke: #687A36; stroke-width: 6; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.loader svg { position: relative; width: min(64vw, calc(400 * var(--px))); height: auto; overflow: visible; }
+#ld-x { fill: none; stroke: #687A36; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1000 2000; stroke-dashoffset: 1000; }
 @keyframes loader-out { to { visibility: hidden; } }
 .loading .hero-text > *, .loading #hero-card-2, .loading .flipper { animation-play-state: paused; } /* the hero enters when the screen lifts, not behind it */
 
@@ -215,14 +215,14 @@ dialog::backdrop { background: rgba(10,12,5,.85); backdrop-filter: blur(calc(6 *
 .toast p { margin-top: calc(2 * var(--px)); font-size: calc(15 * var(--px)); color: var(--olive-700); }
 .toast button { margin-left: auto; width: calc(44 * var(--px)); height: calc(44 * var(--px)); flex: none; border: 0; border-radius: 50%; background: transparent; color: var(--olive-700); cursor: pointer; display: grid; place-items: center; }
 
-footer { padding: calc(56 * var(--px)) var(--pad) calc(calc(28 * var(--px)) + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); color: var(--muted); }
-footer h2 { font-size: calc(28 * var(--px)); line-height: 1.15; color: var(--cream); }
-.people { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(40 * var(--px)) calc(64 * var(--px)); margin: calc(32 * var(--px)) 0 calc(48 * var(--px)); }
-.people h3 { margin: 0 0 calc(4 * var(--px)); font-size: calc(16 * var(--px)); font-weight: 600; }
-.people a { display: flex; align-items: center; gap: calc(16 * var(--px)); width: fit-content; min-height: calc(44 * var(--px)); color: var(--cream); text-decoration: none; transition: color 200ms ease; }
-.people a[href^="tel"] { min-height: calc(56 * var(--px)); font-size: clamp(calc(24 * var(--px)), 2.4vw, calc(34 * var(--px))); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.people a span { width: calc(84 * var(--px)); color: var(--muted); }
-footer small { font-size: calc(14 * var(--px)); }
+footer { padding: calc(64 * var(--px)) var(--pad) calc(calc(24 * var(--px)) + env(safe-area-inset-bottom, 0px)); background: var(--olive-900); border-top: 1px solid var(--line); font-size: calc(15 * var(--px)); color: var(--muted); }
+.foot { display: grid; grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)); gap: calc(40 * var(--px)); padding-bottom: calc(56 * var(--px)); }
+.foot-brand { display: flex; flex-direction: column; align-items: flex-start; gap: calc(20 * var(--px)); }
+.foot-brand p { margin: 0; }
+footer h2 { margin-bottom: calc(8 * var(--px)); font-size: calc(15 * var(--px)); line-height: 1.4; font-weight: 500; letter-spacing: 0; color: var(--cream); }
+.foot-col a { display: flex; align-items: center; gap: calc(10 * var(--px)); width: fit-content; min-height: calc(44 * var(--px)); white-space: nowrap; font-variant-numeric: tabular-nums; transition: color 200ms ease; }
+.foot-col img { width: calc(18 * var(--px)); height: calc(18 * var(--px)); }
+footer small { display: block; padding-top: calc(24 * var(--px)); border-top: 1px solid var(--line); font-size: calc(14 * var(--px)); }
 
 @media (min-width: 821px) { .sm { display: none; } }
 @media (max-width: 820px) {
@@ -251,7 +251,9 @@ footer small { font-size: calc(14 * var(--px)); }
   .site-header .btn { padding: 0 calc(18 * var(--px)); }
   .lg { display: none; }
   .quiz { padding: calc(24 * var(--px)); }
-  .people { grid-template-columns: minmax(0, 1fr); }
+  .foot { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(32 * var(--px)) calc(16 * var(--px)); padding-bottom: calc(32 * var(--px)); }
+  .foot-brand, .foot-menu { grid-column: 1 / -1; }
+  .foot-menu div { display: flex; gap: calc(28 * var(--px)); }
 }
 @media (max-width: 820px) and (max-height: 640px) { .about { display: none; } }
 @media (max-width: 820px) and (max-height: 620px) { :root { --slot-h: 24svh; } .works-head { display: none; } }
@@ -266,14 +268,11 @@ footer small { font-size: calc(14 * var(--px)); }
 </head>
 <body class="loading">
 
-<!-- loading screen: the outline draws, PIXEL fills, then the mark flies to its place in the header (script at the end) -->
+<!-- loading screen: the X is drawn as if by hand, straightens and flies to its place in the header (script at the end) -->
 <div class="loader" id="loader" role="status" aria-label="Загрузка сайта">
   <div class="loader-bg"></div>
   <svg viewBox="124 514.5 471 250" aria-hidden="true">
-    <defs><path id="ld-letters" d="M180.0 592.0 179.0 593.0 179.0 594.0 179.0 686.0 180.0 687.1 197.0 687.1 198.1 686.0 198.1 660.0 199.0 658.4 239.0 658.4 247.0 655.4 251.0 651.6 254.5 647.0 254.6 641.0 254.6 627.0 254.8 623.0 254.8 608.0 253.2 603.0 250.0 598.2 247.0 595.4 241.0 592.3 235.0 592.0 220.0 591.9 215.0 591.8 208.0 591.8 207.0 592.0ZM269.0 591.9 268.3 593.0 268.3 596.0 268.3 686.0 269.0 687.1 286.0 687.1 287.4 686.0 287.4 593.0 286.0 591.9ZM321.0 591.9 304.0 591.9 303.7 593.0 303.8 613.0 303.8 618.0 307.4 623.0 312.0 627.3 316.0 629.0 320.0 629.9 322.3 629.0 322.3 593.0 322.0 592.2ZM361.0 591.9 360.2 593.0 360.2 621.0 359.2 625.0 357.7 627.0 355.0 629.0 351.0 630.5 328.0 630.7 322.0 630.7 317.1 634.0 312.0 637.8 307.8 643.0 305.2 648.0 303.4 654.0 303.4 685.0 304.0 686.9 322.2 686.9 322.2 656.0 324.0 653.1 326.0 651.0 328.0 649.7 331.0 649.1 352.0 649.1 361.0 647.3 367.0 644.1 369.0 642.4 372.5 639.0 375.0 635.6 377.4 631.0 379.3 623.0 379.3 593.0 379.0 592.1 378.0 591.9ZM415.0 592.1 408.0 592.2 402.0 595.4 397.3 600.0 393.9 608.0 393.9 671.0 395.6 676.0 397.3 679.0 400.0 682.0 404.4 685.0 408.0 686.4 411.0 687.0 469.0 687.0 469.9 686.0 469.9 684.0 469.9 669.0 469.0 668.0 415.0 668.0 414.0 667.9 412.9 667.1 412.9 651.0 413.0 649.8 414.0 649.0 455.0 649.0 459.0 649.5 460.0 649.0 460.6 647.0 460.6 641.0 460.6 634.0 460.6 631.0 460.0 630.0 414.0 630.0 412.9 629.0 412.9 613.0 413.0 611.9 414.0 611.1 415.0 611.0 469.0 611.0 469.9 610.0 469.9 593.0 469.0 592.1ZM484.0 592.0 483.0 593.0 483.0 594.0 483.0 607.0 482.8 611.0 482.8 619.0 482.8 669.0 482.8 671.0 486.4 679.0 490.0 682.7 493.4 685.0 496.0 686.7 503.0 686.9 512.0 687.1 539.3 687.1 540.1 685.0 540.1 670.0 540.0 669.0 539.0 667.9 503.0 667.9 502.3 667.0 502.3 593.0 501.0 592.0ZM227.0 611.2 199.0 611.2 198.1 612.0 198.0 613.0 198.0 639.0 199.0 639.5 234.0 639.5 235.9 639.0 235.9 616.0 235.3 612.0 235.0 611.2ZM361.0 649.5 360.2 650.0 360.2 686.0 361.0 687.0 379.1 687.0 379.1 668.0 379.0 664.0 377.5 660.0 375.2 656.0 370.6 652.0 366.7 649.5Z" fill-rule="evenodd"/><clipPath id="ld-clip"><rect id="ld-fill" x="170" y="514" width="0" height="250"/></clipPath></defs>
-    <path id="ld-outline" pathLength="1" d="M129.1 519.5H282.6L359.5 584.7L436.4 519.5H589.1L451.7 641.1L590.2 759.5H436.6L359.2 694.5L282.7 759.5H128.8L268 640.7Z"/>
-    <use href="#ld-letters" opacity=".16"/>
-    <use href="#ld-letters" clip-path="url(#ld-clip)"/>
+    <path id="ld-x" pathLength="1000"/>
   </svg>
 </div>
 
@@ -358,19 +357,31 @@ footer small { font-size: calc(14 * var(--px)); }
 </main>
 
 <footer>
-  <h2>Контакты</h2>
-  <div class="people">
-    <div>
-      <h3>Bilol</h3>
-      <a href="tel:+998990793938">+998 99 079 39 38</a>
-      <a href="https://t.me/biloltulkunof" target="_blank" rel="noopener"><span>Telegram</span>@biloltulkunof</a>
-      <a href="https://www.instagram.com/tulkunof_bilol" target="_blank" rel="noopener"><span>Instagram</span>@tulkunof_bilol</a>
+  <div class="foot">
+    <div class="foot-brand">
+      <a class="logo" href="#top"><img src="img/pixelx-mark.svg" alt="Pixel X" width="84" height="44"></a>
+      <p>Снимаем и монтируем видео</p>
+      <a class="btn btn-primary" href="#contact">Оставить заявку</a>
     </div>
-    <div>
-      <h3>Shaxzod</h3>
+    <nav class="foot-col foot-menu" aria-label="Меню внизу страницы">
+      <h2>Меню</h2>
+      <div>
+        <a href="#top">Команда</a>
+        <a href="#team" data-go="0">Работы</a>
+        <a href="#contact">Заявка</a>
+      </div>
+    </nav>
+    <div class="foot-col">
+      <h2>Bilol</h2>
+      <a href="tel:+998990793938">+998 99 079 39 38</a>
+      <a href="https://t.me/biloltulkunof" target="_blank" rel="noopener"><img src="img/telegram.svg" alt="">Telegram</a>
+      <a href="https://www.instagram.com/tulkunof_bilol" target="_blank" rel="noopener"><img src="img/instagram.svg" alt="">Instagram</a>
+    </div>
+    <div class="foot-col">
+      <h2>Shaxzod</h2>
       <a href="tel:+998932335453">+998 93 233 54 53</a>
-      <a href="https://t.me/shaxz4d" target="_blank" rel="noopener"><span>Telegram</span>@shaxz4d</a>
-      <a href="https://www.instagram.com/shaxzod.shokirovv" target="_blank" rel="noopener"><span>Instagram</span>@shaxzod.shokirovv</a>
+      <a href="https://t.me/shaxz4d" target="_blank" rel="noopener"><img src="img/telegram.svg" alt="">Telegram</a>
+      <a href="https://www.instagram.com/shaxzod.shokirovv" target="_blank" rel="noopener"><img src="img/instagram.svg" alt="">Instagram</a>
     </div>
   </div>
   <small>© 2026 Pixel X</small>
@@ -781,11 +792,21 @@ toastClose.addEventListener('click', hideToast);
   loader.addEventListener('wheel', (e) => { e.preventDefault(); e.stopPropagation(); }, { passive: false }); // no scrolling behind it
   const photos = [...document.querySelectorAll('.hero img, .traveler img, .logo img')].map((img) => img.decode().catch(() => {}));
   const ready = Promise.race([Promise.all([document.fonts.ready, ...photos]), new Promise((r) => setTimeout(r, 4000))]); // a slow network never holds the page longer
-  await gsap.timeline()
-    .to('#ld-outline', { strokeDashoffset: 0, duration: 0.8, ease: 'power2.inOut' })
-    .to('#ld-fill', { attr: { width: 270 }, duration: 0.8, ease: 'power1.inOut' }, 0);
+  // The logo's X. hand = 1: bowed sides and missed corners, like a pen; hand = 0: the exact logo
+  const X = [[129, 519.5], [282.6, 519.5], [359.5, 584.7], [436.4, 519.5], [589.1, 519.5], [451.7, 641.1], [590.2, 759.5], [436.6, 759.5], [359.2, 694.5], [282.7, 759.5], [128.8, 759.5], [268, 640.7], [129, 519.5]];
+  const xPath = (hand) => X.map(([x, y], i) => {
+    const px = x + Math.sin(i * 2.3 + 1) * 5 * hand, py = y + Math.cos(i * 3.1) * 5 * hand;
+    if (!i) return `M${px} ${py}`;
+    const [ax, ay] = X[i - 1], bow = Math.sin(i * 1.7) * 6 * hand;
+    return `Q${(ax + x) / 2 + bow} ${(ay + y) / 2 - bow} ${px} ${py}`;
+  }).join('');
+  const sides = X.slice(1).map(([x, y], i) => Math.hypot(x - X[i][0], y - X[i][1])), total = sides.reduce((a, b) => a + b);
+  const pen = $('#ld-x'), draw = gsap.timeline();
+  pen.setAttribute('d', xPath(1));
+  let drawn = 0;
+  sides.forEach((side) => { drawn += side; draw.to(pen, { strokeDashoffset: 1000 * (1 - drawn / total), duration: 0.05 + side / total * 0.9, ease: 'sine.inOut' }); }); // the pen slows down at every corner; pathLength is 1000 because GSAP rounds the offset to whole px
+  await draw;
   await ready;
-  await gsap.to('#ld-fill', { attr: { width: 380 }, duration: 0.3, ease: 'power2.out' });
   if (reduceMotion) { // same screen, but it only fades
     document.body.classList.remove('loading');
     await gsap.to(loader, { autoAlpha: 0, duration: 0.3 });
@@ -795,6 +816,8 @@ toastClose.addEventListener('click', hideToast);
   gsap.set(headerLogo, { autoAlpha: 0 });
   await gsap.timeline({ defaults: { duration: 0.8, ease: 'power3.inOut' } })
     .to(mark, { x: to.left - from.left, y: to.top - from.top, scale: to.width / from.width, transformOrigin: '0 0' })
+    .to(pen, { attr: { d: xPath(0) }, duration: 0.4, ease: 'power2.out' }, 0)
+    .to(headerLogo, { autoAlpha: 1, duration: 0.2, ease: 'none' }, 0.6) // PIXEL appears as the X lands
     .to('.loader-bg', { yPercent: -100 }, 0)
     .call(() => document.body.classList.remove('loading'), null, 0.3);
   gsap.set(headerLogo, { clearProps: 'all' });
