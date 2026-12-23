@@ -163,6 +163,24 @@ p { margin: 0; }
 .carousel:hover .dots i.on::after, .carousel:focus-within .dots i.on::after, .track.dragging + .controls .dots i.on::after,
 .member[inert] .dots i.on::after, body:has(dialog[open]) .dots i.on::after { animation-play-state: paused; }
 
+/* viewfinder cursor (mouse only): a dot under the pointer and a focus frame that closes round buttons, faces and videos */
+.vf { position: fixed; left: 0; top: 0; z-index: 200; display: none; pointer-events: none; color: var(--cream); }
+.vf-on .vf { display: block; }
+.vf-on * { cursor: none !important; }
+.vf-on .field, .vf-on .field * { cursor: text !important; }
+.vf-on video { cursor: auto !important; } /* the player's own controls need the real arrow, in full screen too */
+.vf i { position: absolute; left: 0; top: 0; width: calc(12 * var(--px)); height: calc(12 * var(--px)); border: 0 solid currentColor; filter: drop-shadow(0 0 1px rgba(10,12,5,.9)); transition: color 150ms ease; }
+.vf i:nth-child(-n+2) { border-top-width: calc(2 * var(--px)); }
+.vf i:nth-child(n+3) { border-bottom-width: calc(2 * var(--px)); }
+.vf i:nth-child(odd) { border-left-width: calc(2 * var(--px)); }
+.vf i:nth-child(even) { border-right-width: calc(2 * var(--px)); }
+.vf.lock i { color: var(--lime); }
+.vf-dot { position: absolute; left: calc(-3 * var(--px)); top: calc(-3 * var(--px)); width: calc(6 * var(--px)); height: calc(6 * var(--px)); border-radius: 50%; background: var(--cream); box-shadow: 0 0 0 calc(1.5 * var(--px)) rgba(21,25,12,.7); }
+.vf-rec { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: calc(6 * var(--px)); white-space: nowrap; font-size: calc(12 * var(--px)); font-weight: 700; font-variant-numeric: tabular-nums; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.9); opacity: 0; transition: opacity 150ms ease; }
+.vf-rec::before { content: ""; width: calc(8 * var(--px)); height: calc(8 * var(--px)); border-radius: 50%; background: #ff3b30; animation: rec 1s steps(1) infinite; }
+.vf.rec .vf-rec { opacity: 1; }
+@keyframes rec { 50% { opacity: .2; } }
+
 /* video viewer */
 dialog { border: 0; padding: 0; margin: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; background: transparent; color: var(--cream); }
 dialog[open] { display: grid; place-items: center; }
@@ -402,6 +420,8 @@ footer small { display: block; padding-top: calc(24 * var(--px)); border-top: 1p
     <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
 </dialog>
 
+<div class="vf" id="vf" aria-hidden="true"><i></i><i></i><i></i><i></i><div class="vf-dot"></div><div class="vf-rec">REC <span></span></div></div>
+
 <div class="toast" id="toast" role="status" aria-live="polite">
   <span class="toast-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F1F2E6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
   <div id="toast-text"></div>
@@ -412,12 +432,13 @@ footer small { display: block; padding-top: calc(24 * var(--px)); border-top: 1p
 <script src="libs/gsap.min.js"></script>
 <script>
 // ===== Data: edit names, roles, photos and videos here =====
+// face: where the face is on the card (left, top, width, height as shares of it), for the viewfinder cursor
 // works: video/<member>/<n>.mp4 with a poster <n>.jpg beside it (web copies of the originals in "video pixelx" on the Desktop)
 const reels = (who, count) => Array.from({ length: count }, (_, i) => ({ title: 'Видео ' + String(i + 1).padStart(2, '0'), src: `video/${who}/${i + 1}.mp4`, poster: `video/${who}/${i + 1}.jpg` }));
 // shortcut: the page is built for exactly 2 members (hero card, 2 panels, 1 flip); a 3rd needs another slot and flip step
 const TEAM = [
-  { name: 'Bilol', role: 'Video editor | Motion designer', about: 'Я занимаюсь видеомонтажом. Интересуюсь креативными идеями, красивым визуалом и созданием качественных видеороликов. В основном люблю создавать Reels и промо-видео.', photo: 'img/member1.webp', works: reels('bilol', 7) },
-  { name: 'Shaxzod', role: 'Video editor | Color grader', about: 'Я занимаюсь видеомонтажом, моушн-дизайном и цветокоррекцией. Работаю в программах Adobe After Effects, Premiere Pro и DaVinci Resolve. Увлекаюсь созданием креативных и динамичных видеороликов.', photo: 'img/member2.jpg', works: reels('shaxzod', 7) },
+  { name: 'Bilol', role: 'Video editor | Motion designer', about: 'Я занимаюсь видеомонтажом. Интересуюсь креативными идеями, красивым визуалом и созданием качественных видеороликов. В основном люблю создавать Reels и промо-видео.', photo: 'img/member1.webp', face: [.33, .04, .39, .36], works: reels('bilol', 7) },
+  { name: 'Shaxzod', role: 'Video editor | Color grader', about: 'Я занимаюсь видеомонтажом, моушн-дизайном и цветокоррекцией. Работаю в программах Adobe After Effects, Premiere Pro и DaVinci Resolve. Увлекаюсь созданием креативных и динамичных видеороликов.', photo: 'img/member2.jpg', face: [.28, .035, .48, .425], works: reels('shaxzod', 7) },
 ];
 const TILE_COLORS = [['#7d8f45', '#2b3218'], ['#657934', '#1c2210'], ['#8a9a52', '#3e4826'], ['#4f5f2a', '#15190c'], ['#6f8239', '#262d16'], ['#94a35e', '#3e4826']];
 
@@ -782,6 +803,48 @@ function hideToast() { toast.classList.remove('show'); toastClose.tabIndex = -1;
 const toastClose = $('#toast-close');
 toastClose.tabIndex = -1;
 toastClose.addEventListener('click', hideToast);
+
+// ===== Viewfinder cursor =====
+if (window.gsap && !reduceMotion && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  const vf = $('#vf'), corners = [...vf.querySelectorAll('i')], dot = $('.vf-dot', vf), rec = $('.vf-rec', vf), time = $('span', rec);
+  const root = document.documentElement, box = { x: 0, y: 0, w: 0, h: 0 }, shutter = { v: 0 };
+  let mx = 0, my = 0, tile = null, recStart = 0;
+  const on = () => root.classList.contains('vf-on');
+  const face = (card, m) => { const r = card.getBoundingClientRect(), [x, y, w, h] = m.face;
+    return mx >= r.left && mx <= r.right && my >= r.top && my <= r.bottom && { left: r.left + r.width * x, top: r.top + r.height * y, width: r.width * w, height: r.height * h }; };
+  addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') return root.classList.remove('vf-on');
+    mx = e.clientX; my = e.clientY;
+    if (!on()) { root.classList.add('vf-on'); Object.assign(box, { x: mx, y: my, w: 0, h: 0 }); }
+  });
+  root.addEventListener('mouseleave', () => root.classList.remove('vf-on'));
+  addEventListener('pointerdown', () => gsap.fromTo(shutter, { v: 1 }, { v: 0, duration: .35, ease: 'power3.out', overwrite: true }), true);
+  gsap.ticker.add((now, dt) => {
+    if (!on()) return;
+    const host = viewer.open ? viewer : document.body; // an open dialog covers everything outside it
+    if (vf.parentNode !== host) host.append(vf);
+    const el = document.elementFromPoint(mx, my), c = corners[0].offsetWidth;
+    vf.style.visibility = el?.closest('.field, video') ? 'hidden' : '';
+    // buttons and links first, then the faces; the two hero cards are links too, but there the face matters
+    const target = el?.closest('a:not(#slot-hero, #hero-card-2), button:not(:disabled), .option');
+    const faceBox = !target && !viewer.open && (el?.closest('#hero-card-2') ? face(heroCard2, TEAM[1])
+      : faces[0].style.visibility !== 'hidden' && el?.closest('.hero, .stage') && face(traveler, TEAM[layers[0].hidden ? 1 : 0]));
+    const r = target ? target.getBoundingClientRect() : faceBox, pad = target ? c * .7 : 0;
+    const to = r ? { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width + pad * 2, h: r.height + pad * 2 } : { x: mx, y: my, w: c * 3.6, h: c * 3.6 };
+    const k = 1 - Math.exp(-dt / (r ? 70 : 40)); // same speed at 60 and 144 Hz
+    for (const p in box) box[p] += (to[p] - box[p]) * k;
+    const w = box.w - c * shutter.v, h = box.h - c * shutter.v, L = box.x - w / 2, T = box.y - h / 2;
+    corners.forEach((e, i) => { e.style.transform = `translate(${i % 2 ? L + w - c : L}px, ${i > 1 ? T + h - c : T}px)`; });
+    dot.style.transform = `translate(${mx}px, ${my}px)`;
+    vf.classList.toggle('lock', !!r);
+    const t = target?.closest('.tile') || null;
+    if (t !== tile) { tile = t; recStart = now; vf.classList.toggle('rec', !!t); }
+    if (!t) return;
+    const f = Math.floor((now - recStart) * 25), two = (n) => String(n).padStart(2, '0'); // minutes:seconds:frames at 25 fps
+    time.textContent = t.tabIndex ? '' : `${two(Math.floor(f / 1500))}:${two(Math.floor(f / 25) % 60)}:${two(f % 25)}`; // side tiles are too narrow for the timecode
+    rec.style.transform = `translate(${L + c * 1.6}px, ${T + c * 1.5}px)`;
+  });
+}
 
 // ===== Loading screen =====
 (async () => {
