@@ -5,7 +5,7 @@ import { onRequestPost } from '../server/lead.js';
 import worker from '../worker.js';
 
 const env = { TELEGRAM_BOT_TOKEN: 'test-token', TELEGRAM_CHAT_ID: '123' };
-const good = { service: 'Монтаж', name: 'Тест', phone: '+998 90 000 00 00', website: '' };
+const good = { service: 'Монтаж', name: 'Тест', phone: '+998 90 000-00-00', website: '' };
 const call = (body, { origin = 'https://pixelx.pages.dev', e = env } = {}) =>
   onRequestPost({
     env: e,
@@ -25,7 +25,7 @@ test('a good request reaches Telegram as plain text', async () => {
   assert.equal(res.status, 200);
   assert.equal(sent.url, 'https://api.telegram.org/bottest-token/sendMessage');
   assert.equal(sent.body.chat_id, '123');
-  assert.match(sent.body.text, /Услуга: Монтаж\nИмя: Тест\nТелефон: \+998 90 000 00 00/);
+  assert.match(sent.body.text, /Услуга: Монтаж\nИмя: Тест\nТелефон: \+998 90 000-00-00/);
   assert.equal(sent.body.parse_mode, undefined);
 });
 
