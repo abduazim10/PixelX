@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Админка — Pixel X</title>
+<link rel="icon" href="img/pixelx-logo.svg" type="image/svg+xml">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#15190c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700&display=swap">
+<style>
+:root {
+  --bg: #15190c; --panel: #1f2513; --panel-2: #2a321a; --lime: #D4E09B; --cream: #F1F2E6; --muted: #b9bda6; --line: rgba(241,242,230,.16); --red: #ffb4a2;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
+body { margin: 0; min-height: 100svh; font: 500 1rem/1.45 Manrope, system-ui, sans-serif; color: var(--cream); background: var(--bg); }
+::selection { background: var(--lime); color: var(--bg); }
+:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
+.wrap { width: 100%; max-width: 720px; margin: 0 auto; padding: 0 max(20px, env(safe-area-inset-right)) 0 max(20px, env(safe-area-inset-left)); }
+h1 { margin: 0; font-size: 1.5rem; line-height: 1.2; letter-spacing: -.02em; }
+p { margin: 0; text-wrap: pretty; }
+.muted { color: var(--muted); font-size: .9375rem; }
+
+button, .btn { font: inherit; font-weight: 700; color: inherit; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; transition: transform 140ms var(--ease-out), background-color 160ms ease, border-color 160ms ease, color 160ms ease; }
+button:active:not(:disabled), .btn:active:not(:disabled) { transform: scale(.97); }
+button:disabled { opacity: .4; cursor: not-allowed; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 22px; border-radius: 999px; border: 1.5px solid var(--line); background: none; }
+.btn-main { background: var(--lime); border-color: var(--lime); color: var(--bg); }
+.btn:has(input:focus-visible) { outline: 2px solid var(--lime); outline-offset: 2px; }
+.icon { width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 12px; background: none; }
+.link { min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--muted); font-weight: 600; }
+.field { width: 100%; min-height: 48px; padding: 0 16px; border-radius: 12px; border: 1.5px solid var(--line); background: rgba(241,242,230,.05); color: inherit; font: inherit; caret-color: var(--lime); }
+.field:focus { outline: none; border-color: var(--lime); }
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover:not(:disabled) { border-color: var(--lime); }
+  .btn-main:hover:not(:disabled) { background: var(--cream); border-color: var(--cream); }
+  .icon:hover:not(:disabled) { background: var(--panel-2); }
+  .link:hover, .tabs button:hover { color: var(--lime); }
+}
+
+.login { min-height: 100svh; display: grid; place-content: center; grid-template-columns: min(100%, 360px); gap: 28px; padding-block: 40px; }
+.login img { height: 40px; justify-self: start; }
+.login form { display: grid; gap: 12px; }
+.login h1 { margin-bottom: 8px; }
+.login label { font-weight: 600; }
+.error { color: var(--red); font-size: .9375rem; }
+
+header { display: flex; align-items: center; justify-content: space-between; }
+header.wrap { padding-top: max(16px, env(safe-area-inset-top)); }
+header img { height: 30px; display: block; }
+main.wrap { padding-top: 28px; padding-bottom: 160px; }
+.tabs { display: flex; gap: 4px; margin: 20px 0 16px; padding: 4px; border-radius: 16px; background: var(--panel); }
+.tabs button { flex: 1; min-height: 44px; border: 0; border-radius: 12px; background: none; color: var(--muted); }
+.tabs button[aria-pressed="true"] { background: var(--panel-2); color: var(--cream); }
+.tabs span { font-variant-numeric: tabular-nums; opacity: .75; }
+.add { position: relative; width: 100%; }
+.add input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.hint { margin-top: 10px; }
+.refused { margin-top: 12px; }
+
+.list { list-style: none; margin: 24px 0 0; padding: 0; }
+.row { display: grid; grid-template-columns: 54px 1fr auto; align-items: center; gap: 6px 14px; padding: 12px 0; border-top: 1px solid var(--line); }
+.row:last-child { border-bottom: 1px solid var(--line); }
+.thumb { width: 54px; aspect-ratio: 9 / 16; border-radius: 10px; object-fit: cover; background: var(--panel-2); display: block; }
+.what { min-width: 0; display: grid; gap: 8px; }
+.tools { display: flex; }
+.bar { height: 4px; border-radius: 2px; background: var(--panel-2); overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--lime); transform-origin: left; transform: scaleX(0); transition: transform 200ms linear; }
+.note { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; font-size: .875rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.row.removed .thumb { opacity: .35; }
+.row.removed .gone { color: var(--muted); text-decoration: line-through; overflow-wrap: anywhere; }
+.empty { padding: 32px 0; border-block: 1px solid var(--line); margin-top: 24px; }
+
+.save { position: fixed; inset: auto 0 0; background: var(--panel); border-top: 1px solid var(--line); }
+.save .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 76px; padding-top: 12px; padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+.save .btn { flex: none; }
+@media (max-width: 520px) {
+  .row:not(.removed) { grid-template-columns: 54px 1fr; }
+  .row:not(.removed) .thumb { grid-row: span 2; }
+  .row:not(.removed) .tools { grid-column: 2; margin-left: -10px; }
+  .save .wrap { flex-direction: column; align-items: stretch; justify-content: center; gap: 10px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap login" id="login" hidden>
+  <img src="img/pixelx-mark.svg" alt="Pixel X">
+  <form>
+    <h1>Вход в админку</h1>
+    <input type="text" name="username" value="pixelx" autocomplete="username" hidden>
+    <label for="password">Пароль</label>
+    <input class="field" id="password" type="password" autocomplete="current-password" required>
+    <p class="error" id="login-error" role="alert"></p>
+    <button class="btn btn-main">Войти</button>
+  </form>
+</div>
+
+<div id="app" hidden>
+  <header class="wrap">
+    <a href="/" aria-label="Открыть сайт"><img src="img/pixelx-mark.svg" alt=""></a>
+    <button class="link" id="logout" type="button">Выйти</button>
+  </header>
+  <main class="wrap">
+    <h1>Видео на сайте</h1>
+    <div class="tabs" role="group" aria-label="Чьи видео"></div>
+    <label class="btn btn-main add">
+      <input type="file" id="files" accept="video/mp4,video/quicktime,.mp4,.mov" multiple>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      <span id="add-text"></span>
+    </label>
+    <p class="muted hint">MP4 (H.264), до 25 МБ. Первое в списке видео стоит на сайте первым.</p>
+    <div class="error refused" id="refused" role="alert"></div>
+    <ul class="list" id="list"></ul>
+    <p class="muted empty" id="empty">Пока нет видео. Добавьте первое, и на сайте появится раздел «Работы».</p>
+  </main>
+  <div class="save" id="save-bar" hidden>
+    <div class="wrap">
+      <p id="status" role="status"></p>
+      <button class="btn btn-main" id="save" type="button">Сохранить на сайт</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// Server side: server/admin.js. Nothing changes on the site until "Сохранить": then the whole list goes in one commit.
+const MEMBERS = { bilol: 'Bilol', shaxzod: 'Shaxzod' };
+const MAX_FILE = 25 * 1024 * 1024; // the same limit as in server/admin.js
+const POSTERS = 'https://raw.githubusercontent.com/abduazim10/PixelX/main/'; // right after a save the site itself does not have the new files yet
+const ERRORS = {
+  password: 'Неверный пароль.',
+  not_configured: 'Админка ещё не настроена: в Cloudflare нужны ADMIN_PASSWORD (от 12 символов) и GITHUB_TOKEN.',
+  slow_down: 'Слишком много запросов. Подождите минуту и повторите.',
+  changed: 'Список уже изменили с другого устройства. Обновите страницу и внесите правки заново.',
+  github_access: 'GitHub не принял ключ: он истёк или у него нет доступа к репозиторию. Создайте новый и замените GITHUB_TOKEN в Cloudflare.',
+  github: 'GitHub не ответил как надо. Повторите через минуту.',
+  too_large: 'Файл больше 25 МБ.',
+  invalid: 'Сервер не принял список. Проверьте названия: от 1 до 60 символов.',
+  network: 'Нет связи. Проверьте интернет и повторите.',
+};
+const say = (e) => ERRORS[e.message] || 'Что-то пошло не так. Повторите ещё раз.';
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const icon = (d) => `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+const UP = icon('M12 19V5M6 11l6-6 6 6'), DOWN = icon('M12 5v14M6 13l6 6 6-6'), BIN = icon('M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5');
+
+let password = sessionStorage.getItem('pixelx-admin') || ''; // lives until the tab is closed
+let works, version, saved, who = 'bilol', saving = false, message = '', queue = Promise.resolve(), nextId = 1, watching = 0;
+
+// ===== Server =====
+async function api(route, init = {}) {
+  let res;
+  try { res = await fetch('/api/admin/' + route, { ...init, headers: { 'x-admin-password': encodeURIComponent(password) } }); } catch { throw new Error('network'); }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || 'server');
+  return data;
+}
+function upload(base64, item, onProgress) { // XHR, because fetch does not report upload progress
+  return new Promise((resolve, reject) => {
+    const xhr = item.xhr = new XMLHttpRequest();
+    xhr.open('POST', '/api/admin/file');
+    xhr.setRequestHeader('x-admin-password', encodeURIComponent(password));
+    xhr.responseType = 'json';
+    xhr.upload.onprogress = (e) => onProgress?.(e.loaded / e.total);
+    xhr.onload = () => xhr.status === 200 ? resolve(xhr.response.sha) : reject(new Error(xhr.response?.error || 'server'));
+    xhr.onerror = () => reject(new Error('network'));
+    xhr.onabort = () => reject(new Error('aborted'));
+    xhr.send(`{"encoding":"base64","content":"${base64}"}`);
+  });
+}
+
+// ===== Login =====
+async function open() {
+  const data = await api('works');
+  works = Object.fromEntries(Object.keys(MEMBERS).map((m) => [m, data.works[m].map((w) => ({ ...w, id: nextId++, thumb: POSTERS + w.poster }))]));
+  version = data.version;
+  saved = snapshot();
+  $('#login').hidden = true;
+  $('#app').hidden = false;
+  render();
+}
+function showLogin(text = '') {
+  $('#app').hidden = true;
+  $('#login').hidden = false;
+  $('#login-error').textContent = text;
+  $('#password').focus();
+}
+$('#login form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const button = $('button', e.target);
+  password = $('#password').value;
+  button.disabled = true;
+  $('#login-error').textContent = '';
+  try {
+    await open();
+    sessionStorage.setItem('pixelx-admin', password);
+  } catch (err) { showLogin(say(err)); }
+  button.disabled = false;
+});
+$('#logout').addEventListener('click', () => { sessionStorage.removeItem('pixelx-admin'); location.reload(); });
+
+// ===== List =====
+const live = (m) => works[m].filter((w) => !w.removed);
+const snapshot = () => JSON.stringify(Object.keys(MEMBERS).map((m) => live(m).map((w) => [w.title, w.src || w.id])));
+const all = () => Object.values(works).flat();
+const rowOf = (w) => $(`[data-id="${w.id}"]`); // null while the other member's list is open
+
+const progress = (w) => !w.sending ? 'Ждёт очереди' : w.share === 1 ? 'Сохраняю на GitHub…' : `Загружаю, ${Math.floor((w.share || 0) * 100)}%`;
+function rowHTML(w, i, list) {
+  const img = `<img class="thumb" alt="" ${w.thumb ? `src="${esc(w.thumb)}"` : ''}${w.poster ? ` onerror="this.onerror = null; this.src = '/${esc(w.poster)}'"` : ''}>`; // GitHub out of reach: the site's own copy
+  if (w.removed) return `<li class="row removed" data-id="${w.id}">${img}<span class="gone">${esc(w.title)}</span><div class="tools"><button class="btn" type="button" data-act="restore">Вернуть</button></div></li>`;
+  const note = w.error ? `<div class="note"><span class="error">${esc(w.error)}</span><button class="link" type="button" data-act="retry">Повторить</button></div>`
+    : w.file && !w.video ? `<div class="bar"><i style="transform:scaleX(${w.share || 0})"></i></div><div class="note" data-note>${progress(w)}</div>` : '';
+  return `<li class="row" data-id="${w.id}">${img}
+    <div class="what"><input class="field" value="${esc(w.title)}" maxlength="60" aria-label="Название видео ${i + 1}" enterkeyhint="done">${note}</div>
+    <div class="tools">
+      <button class="icon" type="button" data-act="up" aria-label="Выше"${i ? '' : ' disabled'}>${UP}</button>
+      <button class="icon" type="button" data-act="down" aria-label="Ниже"${i < list.length - 1 ? '' : ' disabled'}>${DOWN}</button>
+      <button class="icon" type="button" data-act="remove" aria-label="Удалить">${BIN}</button>
+    </div></li>`;
+}
+function render() {
+  $('.tabs').innerHTML = Object.entries(MEMBERS).map(([m, name]) => `<button type="button" data-who="${m}" aria-pressed="${m === who}">${name} <span>${live(m).length}</span></button>`).join('');
+  $('#add-text').textContent = `Добавить видео для ${MEMBERS[who]}`;
+  $('#list').innerHTML = works[who].map(rowHTML).join('');
+  $('#empty').hidden = works[who].length > 0;
+  renderBar();
+}
+function renderRow(w) { // redraws one row, so a name being typed in another one is not interrupted
+  const row = rowOf(w);
+  if (row) {
+    const typing = document.activeElement === $('input', row), at = typing && [document.activeElement.selectionStart, document.activeElement.selectionEnd];
+    row.outerHTML = rowHTML(w, works[who].indexOf(w), works[who]);
+    if (typing) { const input = $('input', rowOf(w)); input.focus(); input.setSelectionRange(...at); }
+  }
+  renderBar();
+}
+function renderBar() {
+  const dirty = snapshot() !== saved, busy = all().some((w) => w.file && !w.video && !w.error), broken = all().some((w) => w.error);
+  const added = all().filter((w) => !w.src).length, gone = all().filter((w) => w.removed).length;
+  $('#save-bar').hidden = !dirty && !message;
+  $('#save').hidden = !dirty;
+  $('#save').disabled = saving || busy || broken;
+  $('#status').textContent = saving ? 'Сохраняю…' : message || (busy ? 'Видео загружаются, не закрывайте страницу.'
+    : broken ? 'Повторите загрузку или удалите видео с ошибкой.'
+    : [added && `новых видео: ${added}`, gone && `удалится: ${gone}`].filter(Boolean).join(', ').replace(/^./, (c) => c.toUpperCase()) || 'Есть изменения, которых ещё нет на сайте.');
+}
+$('.tabs').addEventListener('click', (e) => {
+  const button = e.target.closest('button');
+  if (!button) return;
+  who = button.dataset.who;
+  $('#refused').textContent = '';
+  render();
+  $(`[data-who="${who}"]`).focus();
+});
+const itemAt = (el) => works[who].find((w) => w.id === +el.closest('.row').dataset.id);
+$('#list').addEventListener('input', (e) => {
+  itemAt(e.target).title = e.target.value;
+  message = '';
+  renderBar();
+});
+$('#list').addEventListener('click', (e) => {
+  const button = e.target.closest('[data-act]');
+  if (!button) return;
+  const act = button.dataset.act, list = works[who], w = itemAt(button), i = list.indexOf(w);
+  message = '';
+  if (act === 'up' || act === 'down') {
+    const j = i + (act === 'up' ? -1 : 1);
+    [list[i], list[j]] = [list[j], list[i]];
+  }
+  if (act === 'remove') {
+    if (w.src) w.removed = true; // still on the site until saved, so it can come back
+    else { list.splice(i, 1); w.dropped = true; w.xhr?.abort(); }
+  }
+  if (act === 'restore') w.removed = false;
+  if (act === 'retry') send(w);
+  render();
+  const row = rowOf(w); // the keyboard stays where it was
+  (row ? $(`[data-act="${act}"]:not(:disabled)`, row) || $('button:not(:disabled)', row) : $('#files')).focus();
+});
+
+// ===== Adding a video: check it, take a cover from it, upload both =====
+const once = (el, event) => new Promise((resolve, reject) => {
+  el.addEventListener(event, resolve, { once: true });
+  el.addEventListener('error', reject, { once: true });
+  setTimeout(reject, 20000);
+});
+async function cover(file) {
+  const video = document.createElement('video');
+  video.muted = video.playsInline = true;
+  video.preload = 'auto';
+  video.src = URL.createObjectURL(file);
+  try {
+    const loaded = once(video, 'loadeddata');
+    video.play().catch(() => {}); // iPhone loads no frame until playback starts
+    await loaded;
+    video.pause();
+    const seeked = once(video, 'seeked');
+    video.currentTime = video.duration / 3; // the first frame is often black
+    await seeked;
+    const k = Math.min(1, 960 / Math.max(video.videoWidth, video.videoHeight)), canvas = document.createElement('canvas');
+    canvas.width = Math.round(video.videoWidth * k);
+    canvas.height = Math.round(video.videoHeight * k);
+    canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL('image/jpeg', 0.82);
+  } finally { URL.revokeObjectURL(video.src); }
+}
+async function refusal(file) {
+  if (file.size > MAX_FILE) return `${Math.ceil(file.size / 1048576)} МБ, а можно до 25 МБ. Сожмите видео и добавьте снова.`;
+  const codecs = [...new TextDecoder('latin1').decode(await file.arrayBuffer()).matchAll(/stsd[^]{12}([a-z0-9]{4})/g)].map((m) => m[1]); // the track list inside an MP4
+  if (codecs.some((c) => c === 'avc1' || c === 'avc3')) return '';
+  return codecs.some((c) => c === 'hvc1' || c === 'hev1') ? 'формат HEVC откроется не у всех. Сохраните видео как MP4 (H.264).' : 'это не MP4 с кодеком H.264.';
+}
+$('#files').addEventListener('change', async (e) => {
+  const list = works[who], files = [...e.target.files], refused = [];
+  e.target.value = '';
+  message = '';
+  for (const file of files) {
+    const why = await refusal(file).catch(() => 'файл не читается.');
+    if (why) { refused.push(`«${file.name}»: ${why}`); continue; }
+    const w = { id: nextId++, title: 'Видео ' + String(list.filter((x) => !x.removed).length + 1).padStart(2, '0'), file };
+    list.unshift(w);
+    send(w);
+    render();
+  }
+  $('#refused').innerHTML = refused.map((t) => `<p>${esc(t)}</p>`).join('');
+});
+function send(w) { // one at a time: several 25 MB files at once would choke a phone
+  w.error = '';
+  w.share = 0;
+  queue = queue.then(async () => {
+    if (w.dropped) return;
+    w.sending = true;
+    try {
+      w.thumb ||= await cover(w.file).catch(() => { throw new Error('cover'); });
+      if (w.dropped) return;
+      renderRow(w);
+      w.jpg ||= await upload(w.thumb.split(',')[1], w);
+      const base64 = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result.split(',')[1]);
+        reader.onerror = reject;
+        reader.readAsDataURL(w.file);
+      });
+      if (w.dropped) return;
+      w.video = await upload(base64, w, (share) => {
+        w.share = share;
+        const row = rowOf(w);
+        if (!row) return;
+        $('.bar i', row).style.transform = `scaleX(${share})`;
+        $('[data-note]', row).textContent = progress(w);
+      });
+    } catch (err) {
+      w.error = err.message === 'cover' ? 'Браузер не смог открыть это видео.' : say(err);
+    }
+    w.sending = false;
+    renderRow(w);
+  });
+}
+
+// ===== Saving =====
+$('#save').addEventListener('click', async () => {
+  const nameless = Object.keys(MEMBERS).find((m) => live(m).some((w) => !w.title.trim()));
+  if (nameless) {
+    who = nameless;
+    message = 'Напишите название видео.';
+    render();
+    return $('input', rowOf(live(who).find((w) => !w.title.trim()))).focus();
+  }
+  saving = true;
+  message = '';
+  $('main').inert = true; // no edits that the request would not carry
+  renderBar();
+  try {
+    const list = (m) => live(m).map((w) => w.src ? { title: w.title, src: w.src } : { title: w.title, video: w.video, poster: w.jpg });
+    const data = await api('works', { method: 'PUT', body: JSON.stringify({ works: Object.fromEntries(Object.keys(MEMBERS).map((m) => [m, list(m)])), version }) });
+    for (const m of Object.keys(MEMBERS)) works[m] = live(m).map((w, i) => ({ ...data.works[m][i], id: w.id, thumb: w.thumb }));
+    version = data.version;
+    saved = snapshot();
+    message = 'Сохранено. Сайт обновится через 1–2 минуты.';
+    watch(JSON.stringify(data.works));
+  } catch (err) { message = say(err); }
+  saving = false;
+  $('main').inert = false;
+  render();
+});
+async function watch(expected) { // tells when Cloudflare has finished the new build
+  const run = ++watching, waiting = message;
+  const tell = (text) => { if (run === watching && message === waiting) { message = text; renderBar(); } };
+  for (let i = 0; i < 60; i++) {
+    await new Promise((r) => setTimeout(r, 5000));
+    if (run !== watching) return;
+    try {
+      const text = await (await fetch('/media/works.js', { cache: 'no-store' })).text();
+      if (JSON.stringify(JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1))) === expected) return tell('Готово, изменения уже на сайте.');
+    } catch { /* offline for a moment: the next round asks again */ }
+  }
+  tell('Сайт обновляется дольше обычного. Проверьте сборку в Cloudflare: pixelx → Deployments.');
+}
+addEventListener('beforeunload', (e) => { if (works && snapshot() !== saved) e.preventDefault(); });
+
+password ? open().catch((err) => showLogin(say(err))) : showLogin();
+</script>
+</body>
+</html>

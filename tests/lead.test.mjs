@@ -70,7 +70,7 @@ test('the worker sends /api/lead to the handler and the rest to the site files',
   const ASSETS = { fetch: async () => new Response('site') };
   const w = (path, init) => worker.fetch(new Request('https://pixelx.example' + path, init), { ...env, ASSETS });
   assert.equal(await (await w('/')).text(), 'site');
-  assert.equal(await (await w('/video/bilol/1.mp4')).text(), 'site');
+  assert.equal(await (await w('/media/bilol/1.mp4')).text(), 'site');
   assert.equal((await w('/api/lead')).status, 405);
   sent = null;
   const res = await w('/api/lead', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(good) });

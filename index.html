@@ -152,9 +152,9 @@ p { margin: 0; }
 .tile:has(.tile-poster)::after { content: ""; position: absolute; inset: 50% 0 0; background: linear-gradient(180deg, transparent, rgba(10,12,5,.75)); } /* keeps the title readable on any frame */
 .tile .play, .tile-title { z-index: 1; }
 .play { position: absolute; left: 50%; top: 50%; width: calc(52 * var(--px)); height: calc(52 * var(--px)); translate: -50% -50%; border-radius: 50%; background: rgba(241,242,230,.92); display: grid; place-items: center; }
-.tile-title { position: absolute; left: calc(16 * var(--px)); bottom: calc(12 * var(--px)); font-size: calc(14 * var(--px)); font-weight: 600; }
+.tile-title { position: absolute; left: calc(16 * var(--px)); right: calc(12 * var(--px)); text-align: left; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; bottom: calc(12 * var(--px)); font-size: calc(14 * var(--px)); font-weight: 600; }
 .controls { display: flex; align-items: center; justify-content: center; width: calc(var(--tile-w) * 2.96); min-height: calc(24 * var(--px)); } /* centred under the coverflow */
-.dots { display: flex; gap: calc(8 * var(--px)); }
+.dots { display: flex; flex-wrap: wrap; justify-content: center; gap: calc(8 * var(--px)); }
 .dots i { position: relative; overflow: hidden; width: calc(8 * var(--px)); height: calc(8 * var(--px)); border-radius: calc(4 * var(--px)); background: rgba(241,242,230,.3); transition: background-color 200ms ease; }
 .dots i.on { width: calc(40 * var(--px)); background: rgba(212,224,155,.3); }
 /* the active dot is the timer: when its fill ends the shelf moves on (animationend in initCarousel) */
@@ -430,15 +430,15 @@ footer small { display: block; padding-top: calc(24 * var(--px)); border-top: 1p
 </div>
 
 <script src="libs/gsap.min.js"></script>
+<script src="media/works.js"></script>
 <script>
 // ===== Data: edit names, roles, photos and videos here =====
 // face: where the face is on the card (left, top, width, height as shares of it), for the viewfinder cursor
-// works: video/<member>/<n>.mp4 with a poster <n>.jpg beside it (web copies of the originals in "video pixelx" on the Desktop)
-const reels = (who, count) => Array.from({ length: count }, (_, i) => ({ title: 'Видео ' + String(i + 1).padStart(2, '0'), src: `video/${who}/${i + 1}.mp4`, poster: `video/${who}/${i + 1}.jpg` }));
+// works come from media/works.js (WORKS), which the admin page /admin rewrites
 // shortcut: the page is built for exactly 2 members (hero card, 2 panels, 1 flip); a 3rd needs another slot and flip step
 const TEAM = [
-  { name: 'Bilol', role: 'Video editor | Motion designer', about: 'Я занимаюсь видеомонтажом. Интересуюсь креативными идеями, красивым визуалом и созданием качественных видеороликов. В основном люблю создавать Reels и промо-видео.', photo: 'img/member1.webp', face: [.33, .04, .39, .36], works: reels('bilol', 7) },
-  { name: 'Shaxzod', role: 'Video editor | Color grader', about: 'Я занимаюсь видеомонтажом, моушн-дизайном и цветокоррекцией. Работаю в программах Adobe After Effects, Premiere Pro и DaVinci Resolve. Увлекаюсь созданием креативных и динамичных видеороликов.', photo: 'img/member2.jpg', face: [.28, .035, .48, .425], works: reels('shaxzod', 7) },
+  { name: 'Bilol', role: 'Video editor | Motion designer', about: 'Я занимаюсь видеомонтажом. Интересуюсь креативными идеями, красивым визуалом и созданием качественных видеороликов. В основном люблю создавать Reels и промо-видео.', photo: 'img/member1.webp', face: [.33, .04, .39, .36], works: WORKS.bilol },
+  { name: 'Shaxzod', role: 'Video editor | Color grader', about: 'Я занимаюсь видеомонтажом, моушн-дизайном и цветокоррекцией. Работаю в программах Adobe After Effects, Premiere Pro и DaVinci Resolve. Увлекаюсь созданием креативных и динамичных видеороликов.', photo: 'img/member2.jpg', face: [.28, .035, .48, .425], works: WORKS.shaxzod },
 ];
 const TILE_COLORS = [['#7d8f45', '#2b3218'], ['#657934', '#1c2210'], ['#8a9a52', '#3e4826'], ['#4f5f2a', '#15190c'], ['#6f8239', '#262d16'], ['#94a35e', '#3e4826']];
 
@@ -465,12 +465,12 @@ document.querySelectorAll('.member').forEach((el) => {
     <h2>${esc(m.name)}</h2>
     <p class="role">${esc(m.role)}</p>
     <p class="about">${esc(m.about)}</p>
-    <div class="works-head"><h3>Работы</h3></div>
+    ${m.works.length ? `<div class="works-head"><h3>Работы</h3></div>
     <div class="carousel">
       <div class="track" aria-label="Работы: ${esc(m.name)}"></div>
       <div class="controls"><div class="dots" aria-hidden="true">${m.works.map(() => '<i></i>').join('')}</div></div>
-    </div>`;
-  initCarousel(el.querySelector('.carousel'), m.works);
+    </div>` : ''}`;
+  if (m.works.length) initCarousel(el.querySelector('.carousel'), m.works);
 });
 
 // ===== Carousel: circular coverflow from the text edge; drag, click, arrow keys, or the dot timer moves it =====

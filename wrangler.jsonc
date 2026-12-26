@@ -8,6 +8,8 @@
     "binding": "ASSETS",
     "run_worker_first": ["/api/*"]
   },
+  // slows down password guessing on /api/admin/*: 60 requests a minute from one address
+  "ratelimits": [{ "name": "ADMIN_LIMIT", "namespace_id": "1001", "simple": { "limit": 60, "period": 60 } }],
   // keeps TELEGRAM_CHAT_ID if it was added in the dashboard as plain text; secrets are kept anyway
   "keep_vars": true
 }
