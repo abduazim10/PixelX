@@ -709,9 +709,9 @@ function settle() {
   const list = stops().filter((s) => s <= contact);
   if (list.some((s) => Math.abs(s - y) < 4)) return;
   const d = y - touchY0;
-  const next = Math.abs(d) < 24 ? list.reduce((a, b) => (Math.abs(b - y) < Math.abs(a - y) ? b : a))
-    : d > 0 ? list.find((s) => s > y) : list.reverse().find((s) => s < y);
-  if (next !== undefined) glideTo(next);
+  const nearest = (l) => l.reduce((a, b) => (Math.abs(b - y) < Math.abs(a - y) ? b : a));
+  // a small move goes back; a swipe goes on, but one that flew just past a member returns to that member instead of skipping them
+  glideTo(nearest(Math.abs(d) < 24 ? list : list.filter((s) => (d > 0 ? s > touchY0 + 4 : s < touchY0 - 4))));
 }
 addEventListener('touchstart', () => { stopGlide(); touchMode = touching = true; touchY0 = scrollY; clearTimeout(settleT); }, { passive: true }); // a finger takes over at once
 const lift = () => { touching = false; armSettle(); };
