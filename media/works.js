@@ -1,11 +1,6 @@
 const WORKS = {
   "bilol": [
     {
-      "title": "Видео 05",
-      "src": "media/bilol/5.mp4",
-      "poster": "media/bilol/5.jpg"
-    },
-    {
       "title": "Видео 01",
       "src": "media/bilol/1.mp4",
       "poster": "media/bilol/1.jpg"
@@ -24,6 +19,11 @@ const WORKS = {
       "title": "Видео 04",
       "src": "media/bilol/4.mp4",
       "poster": "media/bilol/4.jpg"
+    },
+    {
+      "title": "Видео 05",
+      "src": "media/bilol/5.mp4",
+      "poster": "media/bilol/5.jpg"
     },
     {
       "title": "Видео 06",
